@@ -1,6 +1,6 @@
-# Current resumed state
+# Final current state
 
-See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v16 reached RAM-only PID 1 and recurring ALIVE output. The owner then returned the phone to Fastboot for a Windows follow-up test. Active boot_b now contains v19, testing verified Microsoft WinPE with a continuing ExitBootServices trace; screen observation is pending. Backups remain intact.
+Windows PE ARM64 kernel and graphical CMD userspace are confirmed by the v19 phone photograph. The working source tag, exact artifacts and scope are recorded in FINAL_RESULT.md and STATUS.md. The owner asked to finish and power off; original boot_b write and Fastboot poweroff both returned OKAY, and USB disappeared. Final boot_b readback/screen-state confirmation was not performed. All original backups remain available. No new development or tests are pending execution.
 
 # Historical first-session save
 
