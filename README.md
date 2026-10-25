@@ -1,0 +1,25 @@
+# Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
+
+A real experimental port based on `edk2-porting/edk2-msm`. The attached Mi A3 has booted Renegade through PrePi, MMU/HOB initialization and DXE into an EFI Shell prompt. The existing Windows Boot Manager has also started from UFS/ESP and reported `0xc0000017` (insufficient memory for its ramdisk). Windows kernel/desktop have **not** been shown to boot.
+
+The latest root `artifacts/boot-laurel_sprout.img` is an Android-header-v2 test image. `artifacts/SM6125_UEFI.fd` is the raw firmware, not a boot partition image. Each hardware-tested version is preserved separately under `artifacts/v*/` with SHA256 checksums. Older versions include actual failed experiments and must not be treated as known-good firmware.
+
+- [Hardware evidence](HARDWARE_ANALYSIS.md)
+- [Build and validation](BUILD.md)
+- [Controlled hardware tests](FLASH.md)
+- [Tested recovery path](RECOVERY.md)
+- [Component state](STATUS.md)
+- [Windows boot progress](WINDOWS_BOOT_PROGRESS.md)
+- [Known issues](KNOWN_ISSUES.md)
+
+```sh
+./build.sh                    # DEBUG, regular platform; no flash
+./build.sh --incremental
+./build.sh --incremental --ufs-experiment  # separate, opt-in storage experiment
+./test.sh                     # host safety tests and structural image checks
+./collect-logs.sh --serial DEVICE_SERIAL
+```
+
+Firmware source and all port changes are in `edk2-msm/`, branch `port/laurel-sprout-sm6125`. The workspace also holds private device backups, observed logs and reference sources. No changes to critical partitions, userdata or GPT are part of this workflow.
+
+The tested v09 image uses the bootstrap RAM map. `artifacts/v10-upper-ram-UNTESTED/` contains the next build with 3,193,106,432 conventional-memory bytes, checked against observed banks and sourced upper reservations, but not tested on the phone. Physical keys, native Windows device support and full reservation validation remain work in progress. Component status refers to evidence, not expectations from a related Qualcomm phone.

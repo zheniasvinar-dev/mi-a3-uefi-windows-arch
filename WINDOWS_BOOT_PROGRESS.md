@@ -1,0 +1,45 @@
+# Windows ARM64 boot progress
+
+The existing **Windows Boot Manager has been observed running** through this port. It stops with `0xc0000017`, insufficient memory to create a ramdisk. No winload.efi, kernel or desktop execution is confirmed.
+
+| Stage | Status | Real test / observed result |
+| --- | --- | --- |
+| Qualcomm ABL starts Renegade payload | Working | White-band BootShim test and full v08 Shell boot |
+| UEFI initialization | Working | PrePi/MMU/HOB → DXE → EFI Shell |
+| Visible EFI Shell | Working | Owner observed `Shell>` in v08 |
+| UFS block reads from UEFI | Working | v09 loaded Windows Boot Manager through the real inherited-UFS stack |
+| UEFI sees ESP/FAT | Working | v09 loaded the previously verified ARM64 executable from ESP |
+| Windows Boot Manager starts | Working | Owner photo `logs/photos/v09-windows-boot-manager.jpg`; error 0xc0000017 |
+| winload.efi executes | Not started | No execution evidence |
+| Windows kernel starts | Not started | No execution evidence |
+| Windows ACPI/device initialization | Not started | Core tables compile and host-validate only |
+| Windows desktop | Not started | No execution evidence |
+
+## Requirements and current blockers
+
+Microsoft lists the EFI system table, memory/image/protocol services, runtime services, GOP, Block I/O and a suitable EFI filesystem among the Windows SoC requirements: [UEFI requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/uefi-requirements-that-apply-to-all-windows-platforms).
+
+The port provides actual EDK2 implementations of these core interfaces, but a build and Shell do not prove Windows behavior. Core ACPI resources are derived from Mi A3 DT: PSCI/SMC, GICv3 at 0x0F200000/0x0F300000 and timer GSIVs 17/18/19/16. RSDP/XSDT publication must be inspected on-device. Peripheral ACPI HIDs, interrupt routing, power resources, SMMU and driver bindings must not be invented. See [Microsoft ACPI tables](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/acpi-system-description-tables).
+
+The tested v09 map advertises only bootstrap RAM. The next v10 build exposes 3,193,106,432 conventional-memory bytes from observed upper RAM, subtracting the union of known upper Mi A3 carve-outs; it passed host validation but was not hardware-tested before the owner asked to finish. Firmware runtime mappings, 64-KiB requirements where applicable, ExitBootServices and SetVirtualAddressMap need explicit tests.
+
+## Driver research
+
+WOA-Drivers was inspected at `524346372da2091e905164841317f35c35947a82`. Its device definitions/components do not provide an identified SM6125/Mi A3 driver set. SDM845 and MSM8998 HAL/PEP/GPIO/USB/IOMMU binaries are not assumed compatible.
+
+| Device | Evidence / candidate path | Current limit |
+| --- | --- | --- |
+| UFS | Standard EDK2 UFSHCI experiment; Windows has system-supplied StorUFS | Qualcomm PHY/clocks/SMMU and ACPI binding require validation |
+| Display | Inherited 720×1560 linear scanout; GOP | No native SM6125 Windows display acceleration demonstrated |
+| USB | Verified DWC3 MMIO; potential generic host stack plus Qualcomm power/PHY setup | No working UEFI USB controller or Windows binding yet |
+| Touch | Live DT has Synaptics/Goodix/Focaltech variants | Actual bound part and Windows interface UNKNOWN |
+| GPU | SM6125 target Adreno 610 | No compatible signed ARM64 Windows driver verified |
+| Power / battery | PM6125 + PMI632; SMD RPM | No validated SM6125 Windows PEP/battery implementation |
+| Wi-Fi / BT | DT includes WCN3990 Bluetooth and WLAN resources | No matched Windows driver set verified |
+| Audio | Qualcomm DSP/codec graph in DT | Firmware, clocks, topology and driver binding unresolved |
+| GPIO / SDHCI | Actual Mi A3 TLMM/PMIC/SD-card resources sourced | A related-SoC INF is insufficient |
+| Platform devices | Minimal CPU/GIC/timer ACPI implemented | Remaining namespace/driver requirements UNKNOWN |
+
+Microsoft documents `storufs.sys` as a system-supplied miniport available from Windows 10, including UFS boot support. This does not prove it supports this Qualcomm host or its power management: [StorUFS support](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storufs-feature-support).
+
+Only the Windows files already present on the owner's phone have been read. No unofficial installation image was downloaded or deployed; no userdata erase or partition change was performed.

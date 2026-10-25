@@ -1,0 +1,52 @@
+# Building the Mi A3 port
+
+Run commands from this workspace root. The build wrapper delegates to Renegade's actual `edk2-msm/build.sh`, target `laurel_sprout`; it does not replace EDK2 with a separate firmware project.
+
+## Environment used
+
+Kali Linux x86_64, running kernel `6.19.14+kali-amd64`; native Linux, no WSL required. Git 2.53, Python 3.14, LLVM 21 and GNU AArch64 binutils/GCC are available. EDK2 and its submodules are pinned by Git.
+
+```sh
+edk2-msm/scripts/setup-env.sh                # check only
+edk2-msm/scripts/setup-env.sh --install      # Debian/Kali package installation
+edk2-msm/scripts/init-sources.sh             # pinned required submodules
+./build.sh
+```
+
+The actual configuration is `edk2-msm/Platform/Xiaomi/sm6125/laurel_sprout.dsc`; its SoC configuration and FDF are under `Platform/Qualcomm/sm6125`. Silicon libraries and core ACPI sources are under `Silicon/Qualcomm/sm6125`.
+
+## Host compiler compatibility
+
+The pinned BaseTools PCCTS code predates the GCC C23 default. `scripts/host-cc` uses host GCC 15 with `-std=gnu11`. This is used only for host tools. SimpleInit's generated binary rootfs object must use AArch64 GCC: setting a global host `CC` produced an actual x86-64 object/linker failure during development. The wrapper unsets `CC`/`CXX` and passes separate host compiler variables to BaseTools.
+
+`CLANG38` is the EDK2 toolchain tag; the installed compiler is LLVM 21. `CLANG38_BIN` defaults to `/usr/lib/llvm-21/bin/`, which also provides llvm-ar. `BUILD_JOBS` defaults to 4. Full linker warnings and failures are retained in `logs/build-*.txt`.
+
+## Build modes and packaging
+
+```sh
+./build.sh --incremental
+./build.sh --release
+./build.sh --incremental --ufs-experiment
+edk2-msm/scripts/package-image.sh DEBUG  # repackage an existing firmware build
+```
+
+Regular builds go to `artifacts/`; the UFS experiment goes to `artifacts/ufs-experiment/`, with its own build directory. Incremental builds reuse the generated SimpleInit rootfs; run a full `./build.sh` after changing that rootfs.
+
+BootShim copies the 8 MiB FD to 0x90000000. Packaging uses the observed v2 header, page size 4096 and captured device-compatible DTB set. `tools/mkbootimg.py` is the upstream Android image generator already included in Renegade. Gzip packaging is deterministic except for firmware build contents.
+
+## Validation
+
+```sh
+./test.sh
+python3 edk2-msm/scripts/validate-memory-map.py
+python3 edk2-msm/scripts/validate-acpi.py artifacts/workspace/Build/laurel_sprout/DEBUG_CLANG38
+python3 edk2-msm/scripts/laurelctl.py validate artifacts/boot-laurel_sprout.img
+```
+
+Checks cover header fields, boot SHA-1 ID, gzip bounds, ARM64 magic, BootShim address/size, FV length/checksum, DTBs, resource/allocator boundaries and ACPI CPU/GIC/timer resources. Host unit tests compile the real scanout-detection and RAM-log ECC C routines, and test refusal paths in the hardware writer. Host checks never establish hardware functionality.
+
+Raw `.fd`, boot image, validation JSON and SHA256SUMS are generated. EDK2 debug symbols/maps stay under `artifacts/workspace/Build/laurel_sprout/DEBUG_CLANG38/`.
+
+## Licenses and reference material
+
+Renegade's license notices and its GPLDrivers/SimpleInit licenses remain in their source trees. No Mu-Qcom UEFI implementation or third-party device binary bundle is substituted for Renegade. Captured firmware and Windows files are private device-derived inputs, not a redistributable driver package. The captured compatibility DTBs require the corresponding kernel license/source provenance before redistribution; they are not relabeled BSD.

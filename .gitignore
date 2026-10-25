@@ -1,0 +1,7 @@
+/artifacts/
+/backups/
+/sources/
+/.venv/
+/logs/
+__pycache__/
+*.pyc

@@ -1,0 +1,16 @@
+# Saved session result — 2026-10-25
+
+Development stopped at the owner’s request to conserve their remaining usage.
+
+- Source branch: `port/laurel-sprout-sm6125`; firmware commit: `6a4784a`.
+- Hardware confirmed: Renegade PrePi/DXE, readable console, EFI Shell, inherited UFS/ESP reads, Windows Boot Manager.
+- Windows Boot Manager stops with `0xc0000017`: insufficient memory to create a ramdisk. No winload, kernel or desktop execution is confirmed.
+- Hardware-demonstrated Windows Boot Manager image: `artifacts/v09-ufs/boot-laurel_sprout.img`.
+- Latest expanded-RAM image: `artifacts/v10-upper-ram-UNTESTED/boot-laurel_sprout.img`; built and host-validated, never flashed or hardware-tested.
+- The root artifact image is the earlier v08 Shell build. Use the explicitly versioned directories to distinguish revisions.
+- 17 host tests passed; build logs, photos and validation reports remain in `logs/` and `artifacts/`.
+- Firmware Git bundle: `artifacts/edk2-msm-laurel-sprout.bundle`. Dependency revisions: `source-revisions.txt`.
+- Original boot_b was written back successfully through the serial-bound manifest and recovery reboot was requested. Final ADB readback was unavailable; do not treat Fastboot OKAY as independent verification. Earlier recovery restoration was readback-verified.
+- Original boot_a, boot_b and other read-only backups remain in `backups/`. No critical partition, GPT or userdata writes were performed.
+
+Next development step, if resumed: verify restored boot_b in recovery, then test v10 with the existing guarded procedure. The v10 RAM change is a candidate fix, not a proven solution to the Windows error.
