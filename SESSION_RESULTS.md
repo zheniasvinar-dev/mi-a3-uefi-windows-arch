@@ -1,3 +1,9 @@
+# Current resumed state
+
+See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v15 reached init startup; v16 initramfs fix is flashed and awaiting observation. Active boot_b contains the test image, not the original image. Backups remain intact.
+
+# Historical first-session save
+
 # Saved session result — 2026-10-25
 
 Development stopped at the owner’s request to conserve their remaining usage.

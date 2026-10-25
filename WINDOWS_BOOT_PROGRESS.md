@@ -43,3 +43,13 @@ WOA-Drivers was inspected at `524346372da2091e905164841317f35c35947a82`. Its dev
 Microsoft documents `storufs.sys` as a system-supplied miniport available from Windows 10, including UFS boot support. This does not prove it supports this Qualcomm host or its power management: [StorUFS support](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storufs-feature-support).
 
 Only the Windows files already present on the owner's phone have been read. No unofficial installation image was downloaded or deployed; no userdata erase or partition change was performed.
+
+## Resumed test: v10
+
+Original boot_b restoration has now been verified through recovery SHA256 readback (`logs/resume-recovery-readback.txt`). The existing ESP was mounted read-only: `sources/boot.wim` is 290,639,979 bytes and `boot/boot.sdi` is 3,170,304 bytes. The v09 total advertised conventional RAM was only 267,845,632 bytes, less than boot.wim alone. This establishes a real memory deficit in v09; it does not guarantee that expanding RAM is sufficient to boot Windows.
+
+The existing BCD was inspected read-only (`logs/resume-bcd-inspection.json`). It selects Windows Setup from `\sources\boot.wim`, with `\boot\boot.sdi`; no `badmemorylist` element was present. No BCD or ESP changes were made. Microsoft documents these ramdisk BCD options in its [Windows PE boot configuration example](https://learn.microsoft.com/en-us/windows/deployment/configure-a-pxe-server-to-load-windows-pe).
+
+v10 was flashed to boot_b and hardware-tested. The owner observed an installer boot attempt followed by a black screen. Exact final text was not captured. ExitBootServices, winload and kernel execution remain UNKNOWN. The archived directory name still includes UNTESTED because it was created before this test; its `hardware-observation.json` records the updated evidence.
+
+v11 diagnostics are being prepared: stream-read the whole WIM, show actual free/largest RAM, and intentionally stop at the ExitBootServices event if reached. Such a stop confirms a handoff request only, not kernel execution.

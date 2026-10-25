@@ -50,3 +50,13 @@ Raw `.fd`, boot image, validation JSON and SHA256SUMS are generated. EDK2 debug 
 ## Licenses and reference material
 
 Renegade's license notices and its GPLDrivers/SimpleInit licenses remain in their source trees. No Mu-Qcom UEFI implementation or third-party device binary bundle is substituted for Renegade. Captured firmware and Windows files are private device-derived inputs, not a redistributable driver package. The captured compatibility DTBs require the corresponding kernel license/source provenance before redistribution; they are not relabeled BSD.
+
+## Windows handoff diagnostic
+
+`./build.sh --incremental --ufs-experiment --boot-diagnostic` writes a separate build under `artifacts/boot-diagnostic/`. It reads the existing WIM without writing storage, then intentionally stops if ExitBootServices is requested. This image cannot complete an OS boot by design. A normal build omits this option.
+
+To inspect a privately copied BCD hive without changing it, use `.venv/bin/python edk2-msm/scripts/inspect-bcd.py sources/windows-existing/BCD`. The optional `python-registry` package is installed only in the workspace virtual environment. Unknown binary device structures are retained as hex.
+
+## Source-built Linux diagnostic kernel
+
+See LINUX_BOOT_PROGRESS.md for the exact Linux source checksum, configuration, opt-in SMCCC patch, payload preparation and guarded ESP deployment. The kernel builder needs the existing AArch64 GCC/binutils, host gcc-15, flex/bison, bc and kernel host development libraries. This is an OS payload launched by Renegade, not a replacement firmware project.
