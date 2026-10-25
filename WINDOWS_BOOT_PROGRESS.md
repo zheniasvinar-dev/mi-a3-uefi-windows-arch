@@ -61,3 +61,17 @@ The owner confirmed v16 Renegade → Linux kernel → RAM-only PID 1 with repeat
 The next Windows diagnostic (v17) wraps only whole-LUN Block I/O reads after device discovery. It splits transfers into at most 64 KiB and supplies an aligned below-4-GiB staging buffer, matching the conditions under which the Linux EFI image load succeeded. Writes are not hooked. The wrapper preserves media/alignment/range error handling and reports read failures. The real C wrapper was host-tested for chunk boundaries, byte-for-byte copying, untouched guard bytes, midstream errors, media changes and reentrancy refusal.
 
 v17 reads the whole existing boot.wim, then allows normal Windows boot selection. If ExitBootServices is requested, its diagnostic callback clears the screen, prints an explicit marker and intentionally stops. That marker alone confirms a handoff request, not Windows kernel execution. Hardware observation is pending.
+
+## Verified Microsoft WinPE input (v18)
+
+At the owner’s request, the unknown existing installation WIM was replaced by a reproducible diagnostic WinPE input from the official [Windows ADK 2004 PE add-on](https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install). The Microsoft setup link is `https://go.microsoft.com/fwlink/?linkid=2120253`, resolved to its recorded download.microsoft.com URL. The setup’s Authenticode signature and timestamp were verified using roots downloaded from the [Microsoft PKI repository](https://www.microsoft.com/pkiops/docs/repository.htm), with pinned published certificate fingerprints. Payload MSI/CAB sizes and hashes matched the signed setup manifest.
+
+The WIM identifies Microsoft Windows PE (ARM64), build 19041. Its resource integrity passed wimlib verification. boot manager, winload.efi and ntoskrnl.exe were checked as ARM64 PE binaries. The only OS customization is the tracked diagnostic startnet.cmd, which prints a userspace marker/version and opens the normal command environment. This is not a guarantee of Mi A3 driver compatibility.
+
+The customized WIM is 207,275,759 bytes, SHA256 `51c08c87aca0cb5db58eb6c2e28e82ae63d5207722f4e24590415779533c7422`. Preparation and all 58 media-file hashes are in `artifacts/winpe-official-manifest.json`; the exact media is archived under `artifacts/v18-official-winpe/winpe-media`.
+
+Large ADB pushes were intermittently corrupt even with compression disabled. A failed copy differed in seven bytes across the 40, 79 and 127 MiB regions. These were caught before any original ESP file was replaced. An 8-MiB chunk transfer, with each piece hashed in recovery RAM, produced the correct complete WIM. Every installed media file was then verified after unmount/remount. Root cause of the intermittent large-transfer corruption remains UNKNOWN; compression alone is not established as the cause.
+
+The original ESP was backed up read-only to `backups/esp-before-official-winpe.tar`: device and host SHA256 both `b96701a16f27d8dc93c4aaa4929060cb7c4c4868c8dd4f868bb1f0e779ef4d40`. Replaced files also remain beside their replacements with `.pre-codex-winpe19041` suffixes. Linux probe directories remain present. No partition-table changes were made. The deployment journal records all 58 activated files.
+
+v17 stopped during its first WIM read, with no handoff evidence. v18 uses 64-KiB file reads into a below-4-GiB buffer as well as the Block I/O compatibility path and the fresh WinPE input. It is now flashed and awaiting the owner’s screen observation. Windows kernel execution remains unconfirmed.

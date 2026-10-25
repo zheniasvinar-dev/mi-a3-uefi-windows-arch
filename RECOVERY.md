@@ -34,3 +34,9 @@ The original boot backups are the proven restoration inputs for the tests perfor
 ## Factory server availability check
 
 A HEAD request to Xiaomi's official bigota host for the indexed Global V12.0.26.0.RFQMIXM fastboot package returned HTTP 503 (CloudFront FunctionExecutionError). See `logs/stock-firmware-head.txt`. No factory archive was downloaded or checksum-validated. Public index listings are not treated as proof that a valid, matching recovery archive is available.
+
+## ESP backup before official WinPE
+
+A complete read-only ESP tar archive was independently SHA256-verified before changing Windows boot files: `backups/esp-before-official-winpe.tar`, with serial/hash details in the adjacent JSON. The deployment journal is `logs/official-winpe-deployment-journal.json`. Replaced files remain at their original paths plus `.pre-codex-winpe19041`. That suffix is a filename suffix, not a partition.
+
+The installer stages and verifies new files before activation. It permits resuming only an interrupted staging operation with zero installed files, and rehashes every original archive member before doing so. A partially activated deployment requires review of the journal and restoring the preserved files or the verified archive from recovery; do not run an unrestricted disk writer. Restoring original boot_b still returns to the original Android/recovery path independently of these ESP test files.

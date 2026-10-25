@@ -62,3 +62,9 @@ To inspect a privately copied BCD hive without changing it, use `.venv/bin/pytho
 See LINUX_BOOT_PROGRESS.md for the exact Linux source checksum, configuration, opt-in SMCCC patch, payload preparation and guarded ESP deployment. The kernel builder needs the existing AArch64 GCC/binutils, host gcc-15, flex/bison, bc and kernel host development libraries. This is an OS payload launched by Renegade, not a replacement firmware project.
 
 The Windows handoff diagnostic also enables a Mi A3 inherited-storage read compatibility path: whole-LUN reads use 64-KiB chunks and below-4-GiB buffers. This is separate from the verified v16 Linux image. Twenty-one host tests pass, including actual C read-wrapper copy/error cases.
+
+## Official Windows PE preparation
+
+`python3 edk2-msm/scripts/prepare-winpe-official.py --cache sources/winpe-official --output artifacts/winpe-official-media` downloads/verifies the Microsoft ADK 2004 ARM64 payloads, extracts MSI/CAB contents without running Windows installers, adds the tracked startup script and verifies WIM resources and ARM64 executables. Host dependencies are 7z, cabextract, msiinfo, osslsigncode, OpenSSL and wimlib-imagex.
+
+Deployment uses `deploy-winpe-official.py`, a serial-bound boot manifest, a verified full ESP tar backup and its manifest, and a separate journal. Large files have a chunked transfer fallback with per-chunk and final hashes. See the saved deployment report for the actual successful invocation/result. This writes files on the existing ESP; it does not repartition the phone.
