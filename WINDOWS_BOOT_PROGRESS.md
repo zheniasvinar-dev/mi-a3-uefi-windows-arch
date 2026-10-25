@@ -53,3 +53,11 @@ The existing BCD was inspected read-only (`logs/resume-bcd-inspection.json`). It
 v10 was flashed to boot_b and hardware-tested. The owner observed an installer boot attempt followed by a black screen. Exact final text was not captured. ExitBootServices, winload and kernel execution remain UNKNOWN. The archived directory name still includes UNTESTED because it was created before this test; its `hardware-observation.json` records the updated evidence.
 
 v11 diagnostics are being prepared: stream-read the whole WIM, show actual free/largest RAM, and intentionally stop at the ExitBootServices event if reached. Such a stop confirms a handoff request only, not kernel execution.
+
+## Linux validation and Windows read compatibility
+
+The owner confirmed v16 Renegade → Linux kernel → RAM-only PID 1 with repeated ALIVE uptime/memory output. This establishes a real OS handoff with the current RAM/GIC/timer/GOP path; it does not establish Windows runtime-services or peripheral-driver compatibility.
+
+The next Windows diagnostic (v17) wraps only whole-LUN Block I/O reads after device discovery. It splits transfers into at most 64 KiB and supplies an aligned below-4-GiB staging buffer, matching the conditions under which the Linux EFI image load succeeded. Writes are not hooked. The wrapper preserves media/alignment/range error handling and reports read failures. The real C wrapper was host-tested for chunk boundaries, byte-for-byte copying, untouched guard bytes, midstream errors, media changes and reentrancy refusal.
+
+v17 reads the whole existing boot.wim, then allows normal Windows boot selection. If ExitBootServices is requested, its diagnostic callback clears the screen, prints an explicit marker and intentionally stops. That marker alone confirms a handoff request, not Windows kernel execution. Hardware observation is pending.

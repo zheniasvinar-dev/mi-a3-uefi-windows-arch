@@ -1,6 +1,6 @@
 # Current resumed state
 
-See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v15 reached init startup; v16 initramfs fix is flashed and awaiting observation. Active boot_b contains the test image, not the original image. Backups remain intact.
+See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v16 reached RAM-only PID 1 and recurring ALIVE output. The owner then returned the phone to Fastboot for a Windows follow-up test. Active boot_b contains a test image, not the original image. Backups remain intact.
 
 # Historical first-session save
 

@@ -60,3 +60,5 @@ To inspect a privately copied BCD hive without changing it, use `.venv/bin/pytho
 ## Source-built Linux diagnostic kernel
 
 See LINUX_BOOT_PROGRESS.md for the exact Linux source checksum, configuration, opt-in SMCCC patch, payload preparation and guarded ESP deployment. The kernel builder needs the existing AArch64 GCC/binutils, host gcc-15, flex/bison, bc and kernel host development libraries. This is an OS payload launched by Renegade, not a replacement firmware project.
+
+The Windows handoff diagnostic also enables a Mi A3 inherited-storage read compatibility path: whole-LUN reads use 64-KiB chunks and below-4-GiB buffers. This is separate from the verified v16 Linux image. Twenty-one host tests pass, including actual C read-wrapper copy/error cases.

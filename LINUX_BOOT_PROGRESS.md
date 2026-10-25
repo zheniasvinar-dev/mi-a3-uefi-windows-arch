@@ -42,7 +42,7 @@ Flash the explicitly chosen `artifacts/linux-probe/boot-laurel_sprout.img` throu
 | v13 | Owner reports final line `Linux LoadImage entering` | Stops inside EFI LoadImage, before StartImage/EFI stub |
 | v14 | 64-KiB reads and buffered LoadImage reached Debian 6.1.0-50-arm64; photographed panic in arm_smccc_version_init | Linux kernel execution and EFI handoff confirmed |
 | v15 | Source-built 6.1.176 with arm_smccc.force_legacy reaches GICv3/timer/memory setup and init startup; No working init found | Previous SMCCC panic bypassed; userspace not yet running |
-| v16 | EFI command-line initrd loader and ACPICA PCI-config support enabled; copied/hashed and flashed | Observation pending |
+| v16 | EFI command-line initrd loader and ACPICA PCI-config support enabled; owner confirms recurring LAUREL LINUX ALIVE with uptime/memory | Kernel and diagnostic PID 1 Working on one CPU |
 
 20 host tests pass, including ESP deployment refusal checks for corrupt payloads, missing backups and mismatched boot readback. Those results do not establish kernel execution.
 
@@ -68,3 +68,5 @@ python3 edk2-msm/scripts/deploy-linux-probe.py \
 ```
 
 The current launcher targets `\EFI\LaurelLinux\legacy-initrd`; the original Debian payload and v15 compatibility payload remain in separate directories. Deployer refuses existing destinations, so repeating an installation requires review of existing files rather than silently replacing them. v15/v16 archives contain their exact Linux payloads/configuration as well as firmware.
+
+The owner confirmed v16 running userspace and recalls approximately 2 GiB free. An exact uptime/memory line and a userspace photo were not captured. This is a minimal RAM-only diagnostic environment, with no desktop or interactive shell claim. v16 remains archived independently of later Windows tests.

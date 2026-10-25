@@ -1,6 +1,6 @@
 # Component status
 
-Evidence updated through v15, with v16 observation pending. Status words are deliberate: `Working` requires an actual hardware observation, while compiling a module is recorded separately.
+Evidence updated through v16: Linux PID 1 and heartbeat confirmed; Windows follow-up v17 is being prepared. Status words are deliberate: `Working` requires an actual hardware observation, while compiling a module is recorded separately.
 
 | Component | Status | Evidence / limit |
 | --- | --- | --- |
@@ -32,11 +32,13 @@ Evidence updated through v15, with v16 observation pending. Status words are del
 | Windows kernel | Not started | No execution evidence |
 | Windows desktop | Not started | No execution evidence |
 | ExitBootServices into Linux | Working | v14/v15 photos show actual Linux kernel execution |
-| Linux kernel core | Hardware tested | v14 SMCCC panic; v15 reaches init startup after opt-in compatibility workaround |
-| Linux PID 1 | Investigating | v15 lacked initrd command-line loader; v16 enables it, observation pending |
+| Linux kernel core | Working | v16 boots into RAM-only PID 1 on one CPU |
+| Linux PID 1 | Working | Owner confirms recurring ALIVE with uptime/memory; exact uptime not recorded |
 
 No Windows driver is labeled compatible based solely on another Qualcomm SoC.
 
 The original boot_b restoration was independently verified in recovery on resumption and before each Linux payload deployment. The latest active boot_b currently contains the v16 test image; original backups remain in `backups/`. No critical partition or GPT writes occurred. The owner explicitly authorized partition-layout changes during the resumed session, but none were needed.
 
 Linux images are loaded via the same Renegade port. The unmodified Debian EFI kernel reached an actual kernel panic; the buffered image-loading path therefore passed EFI handoff. Its panic instruction was identified in the exact downloaded kernel at file offset 0x16BE1A8: `ldr w2,[x6,#0xb44]`, after a TRNG SMC at 0x16BE178, with x6 unexpectedly zero on the photographed register dump. An opt-in legacy SMCCC 1.0 kernel patch bypassed that failure. It is a diagnostic OS compatibility workaround; the secure monitor itself was not changed.
+
+v16 Linux runs its diagnostic initramfs PID 1 and repeatedly reports ALIVE. Native phone peripherals, SMP and EFI runtime transitions are not implied by that result. Firmware source tag: `mi-a3-linux-initramfs-working-v16`.
