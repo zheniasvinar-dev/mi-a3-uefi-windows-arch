@@ -68,3 +68,7 @@ The Windows handoff diagnostic also enables a Mi A3 inherited-storage read compa
 `python3 edk2-msm/scripts/prepare-winpe-official.py --cache sources/winpe-official --output artifacts/winpe-official-media` downloads/verifies the Microsoft ADK 2004 ARM64 payloads, extracts MSI/CAB contents without running Windows installers, adds the tracked startup script and verifies WIM resources and ARM64 executables. Host dependencies are 7z, cabextract, msiinfo, osslsigncode, OpenSSL and wimlib-imagex.
 
 Deployment uses `deploy-winpe-official.py`, a serial-bound boot manifest, a verified full ESP tar backup and its manifest, and a separate journal. Large files have a chunked transfer fallback with per-chunk and final hashes. See the saved deployment report for the actual successful invocation/result. This writes files on the existing ESP; it does not repartition the phone.
+
+## Continuing Windows handoff trace
+
+`./build.sh --incremental --boot-trace` enables inherited UFS and writes a separate image under `artifacts/boot-trace/`. Unlike `--boot-diagnostic`, its ExitBootServices callback returns: a green strip marks notification, with no intentional stop or full-WIM preread. The callback uses a previously captured framebuffer and performs no firmware-service calls at the handoff boundary. Linux probe and Windows trace modes are mutually exclusive.

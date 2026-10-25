@@ -44,3 +44,5 @@ Linux images are loaded via the same Renegade port. The unmodified Debian EFI ke
 v16 Linux runs its diagnostic initramfs PID 1 and repeatedly reports ALIVE. Native phone peripherals, SMP and EFI runtime transitions are not implied by that result. Firmware source tag: `mi-a3-linux-initramfs-working-v16`.
 
 Current test is v18 with the verified official ARM64 WinPE files. Its complete 58-file deployment passed readback, and original ESP/boot backups are intact. The original WIM also passed host integrity verification. Active boot_b contains the v18 diagnostic image; owner screen feedback is still required to establish Windows execution beyond the prior Boot Manager result.
+
+v18 showed a static Windows logo with no reported ExitBootServices marker. v19 continuing trace is now flashed and running, with owner observation pending. Windows kernel execution remains unconfirmed; five minutes is a test observation cutoff, not a known normal boot duration.

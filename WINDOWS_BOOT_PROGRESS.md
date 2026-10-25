@@ -77,3 +77,11 @@ The original ESP was backed up read-only to `backups/esp-before-official-winpe.t
 v17 stopped during its first WIM read, with no handoff evidence. v18 uses 64-KiB file reads into a below-4-GiB buffer as well as the Block I/O compatibility path and the fresh WinPE input. It is now flashed and awaiting the owner’s screen observation. Windows kernel execution remains unconfirmed.
 
 The original WIM was also extracted read-only from the verified ESP archive and passed complete wimlib resource verification. It reports ARM64 build 19041. Thus corruption of the original WIM is not established; input integrity is now known for both versions, and a repeated read stall requires firmware/storage-path investigation. See logs/original-winpe-info.txt and logs/original-winpe-verification.txt.
+
+## v18 logo observation and continuing v19 trace
+
+The owner observed an unchanged Windows logo without spinning dots, then returned to Fastboot. No ExitBootServices stop marker or kernel output was reported. A logo alone does not establish the Windows kernel phase; Microsoft's [startup-phase description](https://learn.microsoft.com/windows/client-management/advanced-troubleshooting-boot-problems) separates Boot Manager, OS Loader and kernel execution.
+
+v19 was built, structurally/ACPI-validated, passed 21 host tests, flashed to boot_b and started. Its `--boot-trace` mode retains bounded inherited-UFS reads, omits the separate full-WIM preread, and allows the ExitBootServices notification to return. The notification paints only a 16-row green band using the scanout saved before Windows. It makes no Boot Services calls, allocations, MMIO discovery, logging or delays at that boundary. Seeing the band confirms a notification, not successful completion or kernel execution. Its absence is not conclusive if the display changes or the marker is overwritten.
+
+Five minutes is an observation cutoff for this experiment, not a measured normal startup time. There has not yet been a successful Windows kernel boot from which to establish a normal duration. Owner feedback on v19 is pending.
