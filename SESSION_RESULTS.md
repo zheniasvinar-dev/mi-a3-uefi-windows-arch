@@ -1,6 +1,6 @@
 # Current resumed state
 
-See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v16 reached RAM-only PID 1 and recurring ALIVE output. The owner then returned the phone to Fastboot for a Windows follow-up test. Active boot_b contains a test image, not the original image. Backups remain intact.
+See STATUS.md and LINUX_BOOT_PROGRESS.md. Linux kernel execution through Renegade is confirmed. v16 reached RAM-only PID 1 and recurring ALIVE output. The owner then returned the phone to Fastboot for a Windows follow-up test. Active boot_b now contains v18, testing verified Microsoft WinPE; final screen observation is pending. Backups remain intact.
 
 # Historical first-session save
 
@@ -20,3 +20,5 @@ Development stopped at the owner’s request to conserve their remaining usage.
 - Original boot_a, boot_b and other read-only backups remain in `backups/`. No critical partition, GPT or userdata writes were performed.
 
 Next development step, if resumed: verify restored boot_b in recovery, then test v10 with the existing guarded procedure. The v10 RAM change is a candidate fix, not a proven solution to the Windows error.
+
+Latest continuation: official Microsoft ARM64 WinPE build 19041 prepared and verified; 58 ESP media files staged, activated and readback-verified. Intermittent large ADB transfers required verified 8-MiB chunks. Old ESP preserved in a verified tar and .pre-codex-winpe19041 files. v18 is currently running with an intentional stop at ExitBootServices if reached. Linux v16 remains the last confirmed working OS payload.
