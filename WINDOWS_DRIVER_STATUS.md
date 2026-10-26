@@ -1,0 +1,34 @@
+# Windows device support — Mi A3 / SM6125
+
+Core Windows PE ARM64 kernel/userspace and inherited framebuffer output work.
+This table distinguishes that milestone from native peripheral-driver support.
+No complete compatible Mi A3 Windows pack was found in the inspected WOA-Drivers
+revision `524346372da2091e905164841317f35c35947a82`. A related SoC INF or binary
+is not proof of SM6125 compatibility.
+
+| Device | Actual evidence | Windows status | Required next step |
+| --- | --- | --- | --- |
+| USB host / keyboard / mouse | Live DWC3 at0x04E00000, SPI255/GSIV287; recovery enumerated C0F4:01F5 keyboard | Builds successfully: v23 firmware/ACPI plus diagnostic; Windows operation untested | Test guarded host preparation, PNP0D10 -> USBXHCI binding, IRQ/DMA, HID and key events |
+| USB power / Type-C | PMI632 SID2; OTG0x1140bit0; actual recovery DFP/source/host transition | Implemented experimental pre-boot guard; no native runtime Type-C driver | Confirm VBUS and inherited clocks/PHY; implement cold init and Windows role/power management as needed |
+| Touchscreen | Recovery binds fts_ts, I2C1 address0x38, controller0x04A88000; FT3518 firmware name, IC ID0x5452; resetGPIO87/IRQGPIO88 | Investigating; no native Windows touch driver | Establish Qualcomm I2C/GPIO transports, precise IRQ routing, Focaltech protocol/report format and a suitable miniport; do not assume HID-over-I2C |
+| Physical keys | UEFI driver reads PM6125 PON and GPIO5 through SPMI; GUI tested | UEFI Working; Windows native driver absent | Describe verified PON/GPIO resources and build a Windows input path without reusing firmware polling after ExitBootServices |
+| UFS | HCI0x04804000; UEFI inherited-state reads load WinPE | Investigating: native Windows disk access untested | Verify ACPI binding, clocks/PHY/SMMU and inbox StorUFS support on this host |
+| Display | Inherited Samsung S6E8FCO scanout,720x1560,stride2880,32bpp | Working framebuffer output in WinPE; no native panel/power driver | Verify framebuffer/runtime mapping and add native display/power integration where required |
+| GPU | Adreno610 target | Not started; no compatible accelerated ARM64 driver verified | Establish supported driver/HAL/firmware ABI; no claim that SDM845/855 binaries work |
+| Battery / charging / power | PM6125 + PMI632; recovery battery/charger status available | Not started for native Windows | Board-specific SPMI/power services, safe charging policy, battery ACPI/driver and PEP integration |
+| Wi-Fi / Bluetooth | Board DT and WLAN/BT resources captured; exact bound Wi-Fi part not positively identified | Not started | Identify actual hardware/firmware and transport; locate a matched ARM64 driver |
+| Audio | Qualcomm DSP/codec graph in board sources; recovery reports no sound cards | Not started | Identify actual codec path, DSP firmware, clocks, topology and native drivers |
+| GPIO / I2C / SPMI | Source/live DT resources identified for keys/touch/PMIC | Investigating; UEFI key implementation is not a Windows bus driver | Implement/verify correct Windows controller interfaces and ACPI resource consumers |
+| SDHCI / removable storage | Mi A3 DT resources identified | Not started for Windows | Verify real controller, clocks/regulators/pins and binding before enabling |
+| SMP / topology | Eight source-derived MADT CPU entries; Linux probe forced oneCPU | Investigating: actual Windows count unmeasured | Run new diagnostic and confirm processor count/stability; add topology tables only from verified hardware |
+
+The recovery touchscreen log reports Linux virtual IRQ232. That value is not
+an ACPI GSIV and must not be copied as one. DT inclusion of Goodix/Synaptics
+alternatives did not establish the actual panel; the bound fts_ts driver and
+device sysfs did. Evidence: `logs/windows-touch-identification.txt`,
+`logs/windows-device-inventory-recovery.txt`, `logs/windows-touch-battery-inventory.txt`.
+
+Priorities remain USB input first, then native storage and touch/basic power,
+followed by networking/audio/graphics. Installed Windows deployment should wait
+for verified storage and a usable control path. All current WinPE tests boot a
+RAM disk; they do not establish Windows native UFS access or a complete desktop.

@@ -1,6 +1,10 @@
 # Windows ARM64 boot progress
 
-The existing **Windows Boot Manager has been observed running** through this port. It stops with `0xc0000017`, insufficient memory to create a ramdisk. No winload.efi, kernel or desktop execution is confirmed.
+**Windows PE ARM64 10.0.19041.1 kernel and graphical CMD userspace have booted
+on the physical Mi A3.** v19 is photo-confirmed; the owner also confirmed WinPE
+launch from v22's graphical menu. USB/OTG input and native phone drivers are the
+current priority. v23 builds but has not run on the phone; see
+USB_WINDOWS_PROGRESS.md and WINDOWS_DRIVER_STATUS.md.
 
 | Stage | Status | Real test / observed result |
 | --- | --- | --- |
@@ -9,13 +13,18 @@ The existing **Windows Boot Manager has been observed running** through this por
 | Visible EFI Shell | Working | Owner observed `Shell>` in v08 |
 | UFS block reads from UEFI | Working | v09 loaded Windows Boot Manager through the real inherited-UFS stack |
 | UEFI sees ESP/FAT | Working | v09 loaded the previously verified ARM64 executable from ESP |
-| Windows Boot Manager starts | Working | Owner photo `logs/photos/v09-windows-boot-manager.jpg`; error 0xc0000017 |
-| winload.efi executes | Not started | No execution evidence |
-| Windows kernel starts | Not started | No execution evidence |
-| Windows ACPI/device initialization | Not started | Core tables compile and host-validate only |
+| Windows Boot Manager starts | Working | v09 error first observed; later verified Microsoft media reached WinPE |
+| winload.efi executes | Working | Standard verified Microsoft WinPE boot chain reached userspace |
+| Windows kernel starts | Working | v19 phone photo identifies Windows 10.0.19041.1 |
+| Windows PE userspace | Working | Graphical CMD and tracked USERSPACE marker; later GUI launch confirmed |
+| Windows core ACPI initialization | Hardware tested | CPU/GIC/timer sufficient for observed WinPE; peripheral namespace incomplete |
+| Native Windows USB/input | Investigating | v23 experiment built; physical test unattempted |
 | Windows desktop | Not started | No execution evidence |
 
-## Requirements and current blockers
+The sections below preserve the chronological investigation. Statements that a
+stage was pending describe that specific historical revision, not current status.
+
+## Requirements and early blockers
 
 Microsoft lists the EFI system table, memory/image/protocol services, runtime services, GOP, Block I/O and a suitable EFI filesystem among the Windows SoC requirements: [UEFI requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/uefi-requirements-that-apply-to-all-windows-platforms).
 
@@ -32,7 +41,7 @@ WOA-Drivers was inspected at `524346372da2091e905164841317f35c35947a82`. Its dev
 | UFS | Standard EDK2 UFSHCI experiment; Windows has system-supplied StorUFS | Qualcomm PHY/clocks/SMMU and ACPI binding require validation |
 | Display | Inherited 720×1560 linear scanout; GOP | No native SM6125 Windows display acceleration demonstrated |
 | USB | Verified DWC3 MMIO; potential generic host stack plus Qualcomm power/PHY setup | No working UEFI USB controller or Windows binding yet |
-| Touch | Live DT has Synaptics/Goodix/Focaltech variants | Actual bound part and Windows interface UNKNOWN |
+| Touch | Recovery binds Focaltech fts_ts at I2C1/0x38; FT3518 firmware name, IC ID0x5452 | Native Windows I2C/GPIO transport and touch driver absent |
 | GPU | SM6125 target Adreno 610 | No compatible signed ARM64 Windows driver verified |
 | Power / battery | PM6125 + PMI632; SMD RPM | No validated SM6125 Windows PEP/battery implementation |
 | Wi-Fi / BT | DT includes WCN3990 Bluetooth and WLAN resources | No matched Windows driver set verified |
@@ -42,7 +51,9 @@ WOA-Drivers was inspected at `524346372da2091e905164841317f35c35947a82`. Its dev
 
 Microsoft documents `storufs.sys` as a system-supplied miniport available from Windows 10, including UFS boot support. This does not prove it supports this Qualcomm host or its power management: [StorUFS support](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storufs-feature-support).
 
-Only the Windows files already present on the owner's phone have been read. No unofficial installation image was downloaded or deployed; no userdata erase or partition change was performed.
+Initially only existing phone Windows files were read. Later sections describe
+verified official Microsoft WinPE preparation/deployment and the new tracked USB
+diagnostic. No unofficial OS image, userdata erase or partition change was used.
 
 ## Resumed test: v10
 
@@ -95,3 +106,23 @@ The photograph is preserved in `logs/photos/v19-windows-pe-userspace.jpg` and th
 The owner reports OTG unavailable; no electrical VBUS measurement was made, and interactive command entry, processor count, native disks and measured stability duration remain unverified. The included ARM64 storufs.inf supports generic ACPI UFS class matching and a QCOM24A5 path specifically labeled Qualcomm8996; the latter is not assumed suitable for SM6125. Inbox USBXHCI supports ACPI PNP0D10/PNP0D15, but the required phone host-mode, PHY/power and ACPI initialization are not implemented or tested.
 
 At the owner’s explicit request, development ended and the phone received an acknowledged Fastboot poweroff command after original boot_b was written back. The final boot write lacks an independent readback, recorded explicitly in the final result. This milestone establishes diagnostic WinPE userspace, not an installed Windows desktop or full hardware support.
+
+## v22 GUI launch and v23 Windows USB development
+
+The owner confirmed WinPE launched from Tools -> UEFI Boot Menu -> Windows PE
+ARM64 after the working v22 Back/menu test. The same WinPE still had no usable
+OTG. At the owner's request, development moved to native Windows USB support.
+
+Recovery now provides an actual baseline: the same accessory connection switched
+into DFP/source/host and enumerated C0F4:01F5 HID keyboard interfaces, with repeated
+disconnects/error-71 also recorded. The actual touchscreen was identified as
+Focaltech fts_ts on I2C1/0x38; DT alternatives were not treated as bound hardware.
+
+v23 implements guarded USB host/PMIC preparation and a gated ACPI PNP0D10 node.
+A native ARM64 inventory app starts Wpeinit and reports CPU/RAM, controller/HID
+status and key-event counts. Both firmware modes build and 31 host tests pass.
+The diagnostic WIM was installed on ESP with per-piece and remounted full hashes,
+retaining the previous WIM. Its boot and Windows USB operation are untested.
+Original boot_b is restored/readback-verified and the phone remains in root ADB
+recovery while the owner is away. See USB_WINDOWS_PROGRESS.md for the exact
+source, artifacts, resources, limits and next attended test.

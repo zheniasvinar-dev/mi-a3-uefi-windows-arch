@@ -32,7 +32,13 @@ The live FDT has the following address/length banks:
 
 The gap 0x7DD00000–0x7FFFFFFF is not advertised as DRAM. Recovery `/proc/iomem` independently confirms RAM from 0x80000000 to 0x13FFFFFFF. Actual accessible banks total 0xFDD00000 bytes; the screenshot's integer “3 GiB” is a truncated display, not a 3 GB hardware variant.
 
-This bring-up map intentionally advertises only a verified bootstrap pool smaller than 256 MiB, firmware, DTB and required MMIO. That tested v09 map is **not sufficient for the current Windows ramdisk**, as shown by error 0xc0000017. V10 adds only upper conventional ranges covered by the observed banks, preserving the union of known Mi A3 upper reservations. It exposes 3,193,106,432 conventional bytes, but remains hardware-untested. Full reservation review is still required. Six-GB variants have not been validated.
+The historical v09 map advertised only a bootstrap pool smaller than 256 MiB,
+firmware, DTB and required MMIO; Windows reported0xc0000017. V10 added upper
+conventional ranges covered by the observed banks, preserving the union of known
+Mi A3 upper reservations. That map exposed3,193,106,432 conventional bytes and
+later revisions booted Linux PID1 and Windows PE userspace. Exhaustive memory
+testing and full dynamic-reservation review are still required. Six-GB variants
+have not been validated.
 
 ## Reserved memory from the live device
 
@@ -96,13 +102,31 @@ No driver from SDM845/SM8150 is assumed compatible with these addresses.
 
 Photo `logs/photos/v05-prepi.jpg` confirms actual execution of Renegade PrePi, MMU setup and HOB creation. It reports VIG SRC0_ADDR=0x5C000000, stride=0xB40 (2880), SRC_FORMAT=0x237FF, 32 bpp. DMA0/DMA1 were zero. Logical dimensions 720×1560 agree with the Mi A3 upstream board DT and panel data.
 
-The scanout library now reads the active pipe and rejects UBWC/nonlinear candidates rather than treating every pixel buffer as linear. UART-style output and GOP share the resulting address/pitch. The default fallback is explicitly not proof of a detected pipe. General debug-console overprinting was addressed with a platform-selected shared cursor. A stripe of artifacts appears after the last visible PrePi DXE-loading line; later DXE execution and GOP still require evidence.
+The scanout library reads the active pipe and rejects UBWC/nonlinear candidates
+rather than treating every pixel buffer as linear. UART-style output and GOP
+share the resulting address/pitch. The default fallback is not proof of a
+detected pipe. A shared cursor addressed debug-console overprinting. Subsequent
+v08 Shell, v16 Linux, v19 WinPE graphical CMD and v21/v22 SimpleInit menu provide
+actual later DXE/GOP execution evidence. Native Windows GPU acceleration remains
+unimplemented. Recovery identifies the Samsung S6E8FCO panel path.
 
 ## GPIO / input
 
-Upstream Mi A3: Volume Up is active-low PM6125 GPIO 5. Volume Down is PMIC PON resin; Power is PON pwrkey. These are not TLMM GPIOs and no SDM845 keypad mapping is copied. Exact SPMI transaction initialization and button protocol publication are still UNKNOWN for this port. Existing Renegade virtual keyboard has no verified physical input backend here.
+Upstream Mi A3: Volume Up is active-low PM6125 GPIO5. Volume Down is PMIC PON
+resin; Power is PON pwrkey. These are not TLMM GPIOs and no SDM845 keypad mapping
+is copied. v21/v22's real SPMI observer driver and UEFI input protocol have now
+been tested: volume selection, Power/Enter, tools entry and both-volume Back
+work in SimpleInit. See GUI_BOOT_PROGRESS.md for APID/EE resources and debounce.
+This firmware driver does not provide native Windows button input.
 
-The live DT contains multiple possible touchscreen nodes (Synaptics TCM, Goodix GT9883, Focaltech FT3518). Which driver is actually bound must be read from the recovery sysfs/input devices; DT presence alone is insufficient.
+The live DT contains Synaptics, Goodix and Focaltech alternatives. Recovery
+sysfs now establishes that the bound device is `fts_ts`, I2C1 address0x38 at
+controller0x04A88000. Its information reports Focaltech V3.0, IC ID0x5452,
+720x1560, ten touches, resetGPIO87 and IRQGPIO88; firmware filename
+`focaltech-ft3518-none-h57.img`. Goodix probing failed. Linux virtual IRQ232 in
+this output is not an ACPI GSIV. Evidence:
+`logs/windows-touch-identification.txt` and recovery inventory logs. Windows I2C/
+GPIO/controller support and the Focaltech report protocol remain to be ported.
 
 ## Android boot image
 
@@ -110,19 +134,51 @@ The captured boot_b has header v2, page size 4096, kernel address field 0x8000, 
 
 BootShim relocation target 0x90000000 (8 MiB), pool 0x80000000–0x8FF70000 (end exclusive), vectors 0x8FF80000 and stack 0x8FFC0000 are **port allocations**, selected within measured RAM, not Qualcomm fixed hardware addresses. Their ranges are described explicitly and reserved in HOBs. Incoming ABL FDT is mapped separately. Unknown secure regions below the pool are not advertised as free memory.
 
-## Investigation needed
+## Investigation remaining after real OS boots
 
-- Locate the first DXE assertion/exception with quiet, early-initialized logging.
-- Confirm GOP and Shell, timer interrupts, PSCI reset, physical input.
-- Test the opt-in inherited-UFS stack; validate DMA/SMMU state before claiming I/O. Clock/PHY cold initialization is not implemented.
-- Build a full EFI memory map from actual banks and all firmware reservations, with no overlap or invented RAM.
-- Verify runtime services and ExitBootServices; publish and validate ACPI through EFI configuration tables on hardware.
-- Verify Windows boot stages independently. Existing files on ESP are not a successful boot.
+- Validate PSCI reset targets; Shell/GOP/physical keys and OS handoff are confirmed.
+- Validate native Windows UFS, SMMU/DMA and cold clocks/PHY; inherited UEFI reads work.
+- Complete dynamic-reservation review and exhaustive memory testing.
+- Inspect individual Windows runtime-service transitions, SMP count and stability.
+- Test v23 USB host/Windows binding and implement source-derived cold init if needed.
+- Port native I2C/GPIO/touch, power/battery and other Windows peripherals.
 
 ## First diagnosed DXE fault and fix
 
 Photo `logs/photos/v07-page-assert.jpg` captured `ASSERT [DxeCore] Page.c(168): End > Start`. The initial PHIT pool extended to 0x90000000 while its heap resource stopped at 0x8FF70000. EDK2 computes an upper free range using the resource end minus PHIT memory top; the mismatch could underflow. It also let early allocations extend into reserved state/vector pages. The pool now ends exactly at 0x8FF70000. The owner observed an EFI Shell prompt after this v08 fix.
 
-## v09 / v10 final result
+## Historical v09 / v10 result
 
 `logs/photos/v09-windows-boot-manager.jpg` confirms Windows Boot Manager execution from UFS/ESP with 0xc0000017, insufficient ramdisk memory. V10 therefore adds upper ranges [0x90800000,0xF3000000), [0xF3C00000,0xFFB00000), [0xFFD41000,0x13FC00000). The union of sourced upper DSP, debug/log/ramoops/cmdline and QSEE-TA carve-outs remains reserved. Lower DDR outside the known bootstrap/firmware handoff remains unavailable. `Platform/Xiaomi/sm6125/MemoryEvidence.json` records the evidence and policy. The user requested wrap-up before a v10 hardware test.
+
+Development subsequently resumed: the expanded map reached Linux diagnostic
+PID1 and Windows PE ARM64 userspace. The previous paragraph records the original
+checkpoint, not the present test state.
+
+## USB resources and recovery experiment
+
+Live DT and matching Xiaomi kernel source establish the following resources.
+These are used by the opt-in v23 experiment, not assumed compatible from SDM845.
+
+| Resource | Verified source value | Implementation/evidence limit |
+| --- | --- | --- |
+| USB wrapper / DWC3 | base0x04E00000; wrapper size0x100000; child size0xCD00 | Windows xHCI CRS uses the source-defined first0x8000 bytes |
+| DWC3 interrupt | SPI255 -> GSIV287, active-high level | Native Windows delivery untested |
+| Other USB interrupts | power302, SS422, HS260 (DT SPI indices) | Not advertised as invented xHCI interrupts |
+| USB mode | dr_mode=otg, maximum-speed=high-speed | Recovery actual host operation logged |
+| QUSB2 PHY | base0x01613000; power register+0xB4 | v23 checks inherited ready state; no cold tuning sequence |
+| GCC | base0x01400000 | Clock register offsets taken from gcc-trinket.c |
+| USB GDSC |0x0141A004 | v23 requires power-on and collapse-clear |
+| PMI632 DCDC | SID2 base0x1100; OTG command0x1140bit0 | Restricted write with ownership/status/readback guards |
+| PMI632 Type-C | SID2 base0x1500; MISC0x150B; mode0x1544 | CC attached/debounced/source required before enable |
+| SPMI arbiter | core0x01C40000, config0x01C0A000, observer0x03E00000; v5,EE0 | APID discovered from actual map |
+| SPMI write channels |0x01E00000, size0x02000000 | Experimental restricted one-byte OTG operation only |
+| USB ACPI gate |0x8FF70100 in reserved64-KiB PortState | USB mode marks this EfiACPIMemoryNVS; Windows interpretation untested |
+
+The owner performed the recovery baseline captured in
+`logs/usb-recovery-baseline/`. It records UFP/sink/device -> DFP/source/host ->
+UFP/sink/device and real C0F4:01F5 HID keyboard enumeration. It also records
+repeated disconnects and error-71. There was no Windows USB voltage measurement
+or successful Windows keyboard event. Cold clock/PHY setup, secure SMMU state
+and native Windows Type-C/PMIC power management remain UNKNOWN/unimplemented.
+See USB_WINDOWS_PROGRESS.md for implementation and acceptance criteria.

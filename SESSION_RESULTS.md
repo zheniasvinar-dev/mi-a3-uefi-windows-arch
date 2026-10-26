@@ -1,15 +1,23 @@
-# Final current state
+# Current state — 2026-10-26
 
-Development resumed on 2026-10-26. v21's SimpleInit menu, physical volume/Power
-navigation and tools screen were confirmed by the owner. v20's allocator fault
-was symbolicated, reproduced with UBSan, fixed and retested. The owner then
-found a virtual-keyboard navigation trap; v22 adds a volume-only Back chord and
-handles LVGL keyboard dismissal. It built, validated and booted; the owner
-confirmed keyboard dismissal and navigation. WinPE launch from the GUI is the
-current pending test. See GUI_BOOT_PROGRESS.md; the shutdown below
-is the earlier v19 checkpoint.
+v21's SimpleInit menu, physical volume/Power navigation and tools screen were
+confirmed by the owner. v20's allocator fault was symbolicated, reproduced with
+UBSan, fixed and retested. v22 adds a volume-only Back chord and handles LVGL
+keyboard dismissal. The owner confirmed keyboard dismissal, continued navigation
+and Windows PE launch through the graphical menu.
 
-Windows PE ARM64 kernel and graphical CMD userspace are confirmed by the v19 phone photograph. The working source tag, exact artifacts and scope are recorded in FINAL_RESULT.md and STATUS.md. The owner asked to finish and power off; original boot_b write and Fastboot poweroff both returned OKAY, and USB disappeared. Final boot_b readback/screen-state confirmation was not performed. All original backups remain available. No new development or tests are pending execution.
+Current work targets Windows USB/OTG. See USB_WINDOWS_PROGRESS.md for the built
+v23 firmware, native ARM64 diagnostic, 31 host tests, recovery host/keyboard
+baseline and verified new WIM deployment. v23 is not hardware-tested. The phone
+remains in root ADB recovery with original boot_b restored/readback-verified;
+the owner is away. Original boot_a also matches its backup. No partition layout,
+critical bootloader firmware or userdata erase was performed.
+
+Windows PE ARM64 kernel and graphical CMD userspace are confirmed by the v19
+phone photograph. The working tags, exact artifacts and limits are recorded in
+FINAL_RESULT.md and STATUS.md. Shutdown and pending-stage descriptions below
+are historical observations from earlier checkpoints, superseded by the current
+state above; they are retained as the debugging record.
 
 # Historical first-session save
 

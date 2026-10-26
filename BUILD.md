@@ -38,10 +38,18 @@ The pinned BaseTools PCCTS code predates the GCC C23 default. `scripts/host-cc` 
 ./build.sh --incremental
 ./build.sh --release
 ./build.sh --incremental --ufs-experiment
+./build.sh --incremental --gui
+./build.sh --incremental --usb-experiment
 edk2-msm/scripts/package-image.sh DEBUG  # repackage an existing firmware build
 ```
 
 Regular builds go to `artifacts/`; the UFS experiment goes to `artifacts/ufs-experiment/`, with its own build directory. Incremental builds reuse the generated SimpleInit rootfs; run a full `./build.sh` after changing that rootfs.
+
+GUI builds use `artifacts/gui/`; USB builds use `artifacts/usb-experiment/`.
+The latter enables GUI/input/UFS and the opt-in USB handoff plus gated ACPI node.
+It is mutually exclusive with automatic Linux/Windows probe modes. v23 compiled
+and validated; it is not hardware-tested. The normal GUI build was separately
+rebuilt after USB changes and passed with the USB node absent.
 
 BootShim copies the 8 MiB FD to 0x90000000. Packaging uses the observed v2 header, page size 4096 and captured device-compatible DTB set. `tools/mkbootimg.py` is the upstream Android image generator already included in Renegade. Gzip packaging is deterministic except for firmware build contents.
 
@@ -74,6 +82,10 @@ See LINUX_BOOT_PROGRESS.md for the exact Linux source checksum, configuration, o
 
 The Windows handoff diagnostic also enables a Mi A3 inherited-storage read compatibility path: whole-LUN reads use 64-KiB chunks and below-4-GiB buffers. This is separate from the verified v16 Linux image. Twenty-one host tests pass, including actual C read-wrapper copy/error cases.
 
+The latest suite has 31 passing tests, including real C key/allocator/USB/PMIC
+checks and WinPE update refusal paths. The test log is
+`logs/usb-final-host-tests.txt`; these host results do not validate Windows USB.
+
 ## Official Windows PE preparation
 
 `python3 edk2-msm/scripts/prepare-winpe-official.py --cache sources/winpe-official --output artifacts/winpe-official-media` downloads/verifies the Microsoft ADK 2004 ARM64 payloads, extracts MSI/CAB contents without running Windows installers, adds the tracked startup script and verifies WIM resources and ARM64 executables. Host dependencies are 7z, cabextract, msiinfo, osslsigncode, OpenSSL and wimlib-imagex.
@@ -83,3 +95,47 @@ Deployment uses `deploy-winpe-official.py`, a serial-bound boot manifest, a veri
 ## Continuing Windows handoff trace
 
 `./build.sh --incremental --boot-trace` enables inherited UFS and writes a separate image under `artifacts/boot-trace/`. Unlike `--boot-diagnostic`, its ExitBootServices callback returns: a green strip marks notification, with no intentional stop or full-WIM preread. The callback uses a previously captured framebuffer and performs no firmware-service calls at the handoff boundary. Linux probe and Windows trace modes are mutually exclusive.
+
+## Native ARM64 WinPE USB diagnostics
+
+Extra host tools are LLVM21 clang/llvm-dlltool/lld-link, MinGW-w64 headers and
+wimlib-imagex. Debian/Kali package names for the additional linker/headers are
+`lld-21` and `mingw-w64-common`. The installed LLVM path is
+`/usr/lib/llvm-21/bin/`; `CLANG38_BIN` can select another matching installation.
+
+```sh
+edk2-msm/scripts/build-winpe-usb-diag.sh
+python3 edk2-msm/scripts/prepare-winpe-usb.py
+```
+
+Preparation requires the previously verified base media and manifest under
+`artifacts/v18-official-winpe/`. It refuses an existing output directory, verifies
+every base file, builds our ARM64 EXE, changes only the startup script/adds that
+EXE and verifies the WIM. It does not flash or deploy. Default output is
+`artifacts/winpe-usb-media/`, with an adjacent manifest. To rebuild after changes,
+use a new `--output` and `--diagnostic-dir`; preserve the exact deployed media.
+
+The actual file-only deployment command was:
+
+```sh
+python3 edk2-msm/scripts/deploy-winpe-usb-update.py \
+  --serial a085d4d6d474 --boot-manifest backups/manifest.json \
+  --manifest artifacts/winpe-usb-media-manifest.json \
+  --wim artifacts/winpe-usb-media/sources/boot.wim \
+  --previous-wim artifacts/v18-official-winpe/winpe-media/sources/boot.wim \
+  --journal logs/winpe-usb-update-journal.json
+```
+
+It already completed. Do not rerun it: the existing journal and preservation
+file intentionally block a second activation. See USB_WINDOWS_PROGRESS.md and
+RECOVERY.md for exact hashes, limitations and file rollback.
+
+## Saved source checkpoints
+
+The nested firmware repository is `edk2-msm/`; its modified SimpleInit child
+must also be restored from `artifacts/simpleinit-laurel-allocator.bundle` before
+submodule initialization. `init-sources.sh` handles that import. Full source
+bundles are `artifacts/edk2-msm-laurel-sprout.bundle` and
+`artifacts/mi-a3-workspace.bundle`; they contain Git sources, not binary Windows
+media, private backups or generated build directories. Deliverable hashes are
+in `artifacts/SHA256SUMS-deliverables`.

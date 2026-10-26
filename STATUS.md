@@ -1,50 +1,63 @@
-# Component status
+# Component status — 2026-10-26
 
-Development resumed on 2026-10-26 for a SimpleInit graphical menu. v20 hit an
-allocator exception; v21 fixes its NULL/size handling and passes 23 host tests,
-firmware build and validation. v21 has been flashed/rebooted on the verified
-Mi A3. The owner confirmed menu display, volume/Power navigation and opening
-Enter Simple Init's tools. OS launch from this GUI is pending; see
-GUI_BOOT_PROGRESS.md. The prior shutdown described below is the v19 checkpoint,
-not the current phone state: boot_b now contains v22 menu firmware.
+Real Renegade UEFI, Linux diagnostic PID 1 and Windows PE ARM64 graphical CMD
+have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
+keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows
+desktop and native Windows phone peripheral support remain incomplete.
 
-| New component | Status | Evidence / limit |
-| --- | --- | --- |
-| SimpleInit board menu | Working | v21 owner confirmed display and opening tools |
-| Mi A3 physical key driver | Working | Owner used volume selection and Power to open tools |
-| Keyboard dismissal / Back chord | Working | v22 owner confirmed both-volume Back closes keyboard and restores navigation |
-| Android/recovery launch from GUI | Investigating | Existing SimpleInit loader identified; board handoff unverified |
-| Full recovery backup/restore | Not started | Existing backup tools run on host/recovery |
+Current priority is Windows USB/OTG. v23 is implemented, builds and passes
+31 host tests, but its hardware execution has **not been attempted**. The new
+diagnostic WinPE WIM is installed on ESP with remounted SHA256 readback; the
+previous working WIM is retained. See USB_WINDOWS_PROGRESS.md.
 
-Windows PE ARM64 kernel and userspace are confirmed on the physical Mi A3 by the v19 photograph. Development stopped at the owner’s request after preserving this working revision and issuing poweroff. `Working` below refers only to the evidenced function and scope.
+The owner is away. The phone remains in root ADB recovery with original boot_b
+restored and independently readback-verified. boot_a also matches its original
+backup. No GPT, critical bootloader partition or userdata erase was performed.
 
 | Component | Status | Evidence / limit |
 | --- | --- | --- |
 | Renegade Mi A3 source/build target | Working | Real compiled and booted edk2-msm port |
-| Android-format firmware image | Working | Verified header/FV/DTBs; real ABL execution |
-| BootShim / PrePi / MMU / HOB / DXE | Working | Real Shell, Linux and WinPE boots |
+| Android-format firmware image | Working | Validated header/FV/DTBs; real ABL execution |
+| BootShim / PrePi / MMU / HOB / DXE | Working | Shell, Linux and WinPE boots |
 | Early display, GOP, console | Working | Readable UEFI, Linux and graphical WinPE CMD |
 | EFI Shell | Working | Owner observed Shell prompt in v08 |
-| EFI RAM map | Working | Linux PID 1 and Windows PE userspace with expanded map; exhaustive physical-memory testing remains unperformed |
-| Timer events | Working | UEFI event test PASS; Linux heartbeat; Windows long-duration stability not measured |
+| EFI RAM map | Working | Linux PID 1 and WinPE userspace; exhaustive physical-memory testing unperformed |
+| Timer events | Working | UEFI event test PASS and Linux heartbeat; Windows soak duration unmeasured |
 | SMBIOS publication | Builds successfully | Runtime fields not individually inspected |
-| Core ACPI tables | Hardware tested | CPU/GIC/timer description supports Linux and Windows PE; peripheral namespace remains incomplete |
-| UFS/GPT/FAT/ESP reads through UEFI | Working | Microsoft Boot Manager and WinPE loaded from ESP; inherited ABL controller state only |
-| UFS PHY/clock cold initialization | Not started | Existing bootloader state is inherited |
-| Native Windows UFS | Investigating | Inbox ARM64 storufs.sys exists; native disk access not tested |
-| EFI volatile variables | Hardware tested | Before-exit variable roundtrip PASS; individual Windows runtime calls and persistent NV storage unverified |
+| Core ACPI tables | Hardware tested | CPU/GIC/timer description supports Linux and WinPE; peripheral namespace incomplete |
+| UFS/GPT/FAT/ESP reads through UEFI | Working | Boot Manager and WinPE loaded from ESP using inherited ABL controller state |
+| UFS PHY/clock cold initialization | Not started | Existing bootloader state inherited |
+| Native Windows UFS | Investigating | Inbox ARM64 storufs.sys identified; native disk access untested |
+| EFI volatile variables | Hardware tested | Before-exit roundtrip PASS; Windows runtime calls and persistent storage unverified |
 | ExitBootServices into Windows | Working | Windows kernel and CMD execution establish completion |
-| Windows Boot Manager | Working | Verified Microsoft ARM64 media booted WinPE |
-| winload.efi | Working | Successful standard Microsoft WinPE chain with verified loader and BCD |
-| Windows ARM64 kernel | Working | v19 photo: Microsoft Windows 10.0.19041.1 |
-| Windows PE userspace / graphical CMD | Working | v19 photo: tracked USERSPACE marker and X:\windows\system32 prompt |
-| Installed Windows desktop | Not started | No installed Explorer desktop demonstrated |
-| Windows CPU count / SMP | Investigating | Processor count not measured |
-| Windows stability duration | Investigating | No measured soak-test duration |
-| USB/OTG input and power | Investigating | Owner reports OTG unavailable; electrical VBUS state not measured |
-| Native USB/touch/GPU/power/audio/Wi-Fi | Not started | No compatible complete Mi A3 Windows driver set established |
-| Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs, opt-in legacy SMCCC workaround |
+| Windows Boot Manager / winload.efi | Working | Standard verified Microsoft ARM64 WinPE chain booted |
+| Windows ARM64 kernel / PE userspace | Working | v19 photograph: Windows 10.0.19041.1 and tracked CMD marker |
+| SimpleInit board menu / tools | Working | v21 owner confirmed display and tools entry |
+| Mi A3 physical volume/Power keys | Working | Owner navigated menu and opened tools |
+| Keyboard dismissal / Back chord | Working | v22 both-volume Back closed keyboard and restored navigation |
+| WinPE launch through GUI | Working | Owner confirmed Tools -> UEFI Boot Menu -> Windows PE ARM64 |
+| Linux launch through GUI | Investigating | Separate v16 automatic probe works; GUI path lacks observation |
+| Android/recovery launch from GUI | Investigating | Existing loader identified; Mi A3 handoff unverified; deferred |
+| Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
+| Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
+| USB host handoff / PMIC guard in UEFI | Builds successfully | v23 actual C tests and firmware validation pass; phone execution unattempted |
+| USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
+| ARM64 WinPE USB inventory app | Builds successfully | Native PE built/import-checked and packed into verified WIM; runtime untested |
+| USB diagnostic WIM deployment | Hardware tested | File-only ESP installation and remounted SHA256; WIM not booted |
+| Native Windows USB/OTG keyboard/mouse | Investigating | Prior WinPE had no usable OTG; v23 requires physical accessory testing |
+| Windows touchscreen | Investigating | Actual Focaltech fts_ts at I2C1/0x38 identified; no Windows driver |
+| Native Windows GPU/power/battery/audio/Wi-Fi | Not started | No compatible complete SM6125 driver set established |
+| Windows CPU count / SMP | Investigating | New inventory can report it; no measured result yet |
+| Windows stability duration | Investigating | No timed soak test |
+| Installed Windows desktop | Not started | No Explorer desktop demonstrated |
+| Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs and opt-in legacy SMCCC workaround |
 
-Working source tags: `mi-a3-winpe-arm64-working-v19` at firmware commit `0236ff4`, and `mi-a3-linux-initramfs-working-v16` at `2f88156`. The WinPE photo is `logs/photos/v19-windows-pe-userspace.jpg`; exact firmware is under `artifacts/v19-windows-trace/` and WinPE media under `artifacts/v18-official-winpe/winpe-media/`.
+Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
+`mi-a3-linux-initramfs-working-v16` (`2f88156`) and
+`mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
+`mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 
-At shutdown, original boot_b was written from the verified backup and Fastboot reported OKAY. The final write was not independently read back before poweroff; prior restores were readback-verified. `fastboot oem poweroff` returned OKAY and the phone disappeared from both ADB/Fastboot. Its screen state was not independently observed. Original ESP contents remain in the verified tar and preserved filename suffixes; the tested WinPE files remain on ESP. No GPT, critical bootloader partition or userdata erase was performed.
+Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
+`artifacts/v22-simpleinit-back/hardware-observation.json`,
+`logs/usb-recovery-baseline/`, `logs/usb-final-host-tests.txt`,
+`logs/winpe-usb-update-result.json`, `logs/usb-final-recovery-state.txt`.

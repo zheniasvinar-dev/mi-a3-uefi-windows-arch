@@ -1,5 +1,12 @@
 # Controlled boot-only testing
 
+Current checkpoint: the phone is in root ADB recovery with original boot_b
+restored and full SHA256 readback confirmed. The owner is away. v23 USB firmware
+is saved under `artifacts/v23-windows-usb-experiment/` and has not been flashed.
+The GUI/Back image v22 remains the last confirmed menu firmware. Preserve this
+recovery control path until an attended accessory test is possible; automatic
+return from a hung UEFI/Windows boot is not validated.
+
 The connected phone was independently identified as Xiaomi Mi A3 (`laurel_sprout`), bootloader unlocked, active slot b. Both boot partitions are 0x4000000 bytes. These are session observations, not assumptions for a new phone.
 
 ## Probe and backup
@@ -36,3 +43,10 @@ Keep boot_a intact during this experiment. The script does not automatically boo
 A boot is confirmed by execution evidence: a distinct diagnostic pattern, readable PrePi/DXE text, a Shell prompt, protocol diagnostics or a Windows screen. Fastboot `OKAY` proves only a transfer/write. Record image SHA256, observed screen text and USB state. Preserve each experiment under `artifacts/v*/` and `logs/`.
 
 Power + Volume Down returns the tested phone to Fastboot. If USB is absent, identify the actual screen/mode and reconnect the cable; do not run an unrestricted writer against another device.
+
+For the future v23 USB test, the root-menu `Windows PE USB host test` entry is
+required: Tools -> UEFI Boot Menu -> Windows PE bypasses USB preparation. The
+phone must detect an actual OTG peripheral/source role. A PC cable leaves it as
+a sink and is rejected by the preparation guard. Record clock/PHY/PMIC messages
+and Windows diagnostic output; a successful ACPI build or hub LED is insufficient
+to mark input Working. See USB_WINDOWS_PROGRESS.md for acceptance criteria.

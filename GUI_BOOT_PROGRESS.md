@@ -95,7 +95,18 @@ validation and guarded boot_b flash/reboot passed. Image:
 `8bd772d45c6c7ef0d9e05674b99830c5b61ab329fbd506c4681564b83db5eedc`.
 The owner performed the requested keyboard-open/Back-chord test and confirmed
 it worked. Keyboard dismissal and continued navigation are hardware-confirmed.
-Windows PE launch through the GUI is now being tested separately.
+The owner subsequently launched Tools -> UEFI Boot Menu -> Windows PE ARM64 and
+confirmed that the familiar WinPE console loaded ("все да гуд воно загрузилося").
+This Windows PE launch path is hardware-confirmed. Linux launch from this GUI
+has not received equivalent confirmation.
+
+## Current checkpoint after v22
+
+At the owner's request, work moved to Windows peripheral support, first USB/OTG.
+Original boot_b has since been restored and independently SHA256-verified in
+recovery. The phone currently has root ADB access in recovery. It is not running
+v22 or v23. See USB_WINDOWS_PROGRESS.md for the built v23 USB experiment and
+the staged diagnostic WinPE. Android/recovery GUI handoff remains deferred.
 
 ## Official documentation cross-check
 

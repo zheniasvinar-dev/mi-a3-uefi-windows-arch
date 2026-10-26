@@ -1,21 +1,39 @@
-# Final saved result
+# Saved result — 2026-10-26
 
-**Historical v19 checkpoint.** Development resumed on 2026-10-26: v21 now shows
-the graphical SimpleInit menu with owner-confirmed volume/Power navigation and
-tools entry. See GUI_BOOT_PROGRESS.md and STATUS.md for the active state.
-The phone is currently running v22 menu firmware from boot_b, not powered off.
+**Real Windows ARM64 WinPE boot on Xiaomi Mi A3 through Renegade UEFI is
+confirmed.** v19 reached Microsoft Windows PE 10.0.19041.1 and its graphical CMD.
+v22 adds a hardware-confirmed SimpleInit menu, volume/Power input, Back chord
+and WinPE launch through Tools -> UEFI Boot Menu.
 
-**Real Windows ARM64 boot on Xiaomi Mi A3 through Renegade Project UEFI is confirmed.** v19 reached Microsoft Windows PE 10.0.19041.1, ran the tracked startup script and displayed a graphical CMD prompt on the phone. The proof photograph and machine-readable observation are preserved with the artifact.
+Windows peripheral support is the current priority. v23 implements guarded
+inherited USB host preparation, restricted PMI632 OTG control, a gated ACPI
+xHCI node and a native ARM64 WinPE diagnostic. Both experimental USB and normal
+GUI firmware builds pass; 31 host tests pass. **Windows USB operation remains
+untested**, as do the new diagnostic executable and WIM boot.
 
-- Firmware: `artifacts/v19-windows-trace/boot-laurel_sprout.img` and `SM6125_UEFI.fd`.
-- Firmware source: branch `port/laurel-sprout-sm6125`, working tag `mi-a3-winpe-arm64-working-v19`, commit `0236ff4`.
-- Microsoft WinPE: `artifacts/v18-official-winpe/winpe-media/`; manifest `winpe-official-manifest.json` records publisher verification and file hashes.
-- Windows evidence: `logs/photos/v19-windows-pe-userspace.jpg`, `logs/v19-windows-pe-working.json`.
-- Linux: v16 boots diagnostic PID 1; separate working tag and exact payload preserved.
-- Validation: 21 host tests passed; actual firmware builds, ACPI/image checks, flashes, failures and observations are retained.
-- Recovery: original serial-bound boot backups and a complete verified original ESP archive remain in `backups/`; replaced ESP files also retain preservation suffixes.
-- Shutdown: original boot_b write returned OKAY, then `fastboot oem poweroff` returned OKAY and the phone vanished from USB. Final boot_b readback and screen-off confirmation were not performed. Earlier boot restorations were independently readback-verified.
+Recovery logs from the owner's accessory test show DFP/source/host mode and
+C0F4:01F5 USB keyboard enumeration. Disconnects/error -71 also occurred; this
+does not establish a stable cable/hub connection or Windows support.
 
-The owner asked to finish and power off. No new tests are pending execution. Native Windows UFS/USB/OTG/touch/GPU/power support, SMP count, stability duration and an installed desktop remain future work; the WinPE boot alone does not establish them. OTG was reported unavailable, with VBUS voltage unmeasured. Intermittent large ADB transfer corruption was detected and handled with per-chunk and final hashes.
+- Working WinPE firmware: `artifacts/v19-windows-trace/`, source `0236ff4`.
+- Working menu firmware: `artifacts/v22-simpleinit-back/`, source `ac107a9`;
+  its SimpleInit child source is `a22f214b`.
+- Build-only USB firmware: `artifacts/v23-windows-usb-experiment/`, source
+  `0aa3c92`; exact image SHA256 is recorded with it.
+- Updated WinPE: `artifacts/winpe-usb-media/`; only the startup script and our
+  diagnostic EXE were changed. Microsoft loader/kernel binaries remain intact.
+- New WIM is installed on ESP with per-chunk and remounted SHA256 checks;
+  previous WIM remains at `sources/boot.wim.pre-usb-diagnostic-v23`.
+- Original serial-bound boot backups and the full original ESP archive remain
+  in `backups/`. No GPT, critical firmware or userdata erase was performed.
+- Firmware, workspace and modified SimpleInit sources are preserved as Git
+  bundles in `artifacts/`, with deliverable checksums.
 
-See STATUS.md for current component states and WINDOWS_BOOT_PROGRESS.md for the evidence trail. Historical sections of the session documents describe earlier untested/failed revisions; this file and STATUS.md are the final checkpoint.
+The owner is away. The phone remains in root ADB recovery; original boot_b and
+untouched boot_a match their backup SHA256 values. v23 was not flashed. Automatic
+return from an unresponsive UEFI/Windows boot has not been validated, so physical
+OTG testing remains for an attended session. No immediate user action is needed.
+
+Installed Windows desktop, native Windows USB/touch/UFS/GPU/power/audio/Wi-Fi,
+SMP count and measured stability duration remain incomplete or unverified.
+See STATUS.md, USB_WINDOWS_PROGRESS.md and WINDOWS_DRIVER_STATUS.md.
