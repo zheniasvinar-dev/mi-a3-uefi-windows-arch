@@ -3,8 +3,10 @@
 The SimpleInit graphical menu, physical volume/Power navigation, keyboard Back
 chord and Windows PE launch through the menu are owner-confirmed. Current work
 targets Windows USB/OTG input; see [USB_WINDOWS_PROGRESS.md](USB_WINDOWS_PROGRESS.md).
-v23 firmware builds and passes host checks, but its Windows USB path has not
-been tested on the phone. The phone is in root ADB recovery with original boot_b
+The additional [software audit](SOFTWARE_AUDIT.md) fixes five failure-path defects
+in v24: 51 host tests, ten compiler configurations and 952 scenarios in an ARM64
+Linux VM pass. Windows USB still has not been tested on the phone.
+The phone is in root ADB recovery with original boot_b
 restored and readback-verified. The owner is away; no physical test is pending
 an immediate response.
 
@@ -20,6 +22,7 @@ The root `artifacts/boot-laurel_sprout.img` is the earlier v08 Shell test image;
 - [Windows boot progress](WINDOWS_BOOT_PROGRESS.md)
 - [Windows USB experiment](USB_WINDOWS_PROGRESS.md)
 - [Windows driver status](WINDOWS_DRIVER_STATUS.md)
+- [Additional software/VM audit](SOFTWARE_AUDIT.md)
 - [Graphical menu](GUI_BOOT_PROGRESS.md)
 - [Linux handoff diagnostics](LINUX_BOOT_PROGRESS.md)
 - [Known issues](KNOWN_ISSUES.md)
@@ -44,3 +47,7 @@ working menu tag: `mi-a3-simpleinit-menu-working-v22` (`ac107a9`).
 milestone. The new USB-diagnostic WinPE WIM is installed on ESP with remounted
 SHA256 verification; the previous working WIM is retained beside it. No native
 Windows OTG, touch, GPU acceleration or installed desktop is claimed.
+
+Latest software-audited USB tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`),
+image under `artifacts/v24-usb-audit/`. It is also hardware-untested; the tested
+v22/v19 snapshots remain intact.

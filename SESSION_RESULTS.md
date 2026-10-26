@@ -6,9 +6,11 @@ UBSan, fixed and retested. v22 adds a volume-only Back chord and handles LVGL
 keyboard dismissal. The owner confirmed keyboard dismissal, continued navigation
 and Windows PE launch through the graphical menu.
 
-Current work targets Windows USB/OTG. See USB_WINDOWS_PROGRESS.md for the built
-v23 firmware, native ARM64 diagnostic, 31 host tests, recovery host/keyboard
-baseline and verified new WIM deployment. v23 is not hardware-tested. The phone
+Current work targets Windows USB/OTG. The v24 software audit fixes five reproduced
+failure paths and passes 51 host tests, ten compiler configurations and 952 cases
+in an ARM64 Linux VM; USB and normal GUI firmware build. See SOFTWARE_AUDIT.md.
+USB_WINDOWS_PROGRESS.md retains the v23 firmware/WinPE deployment and recovery
+host/keyboard baseline. Neither v23 nor v24 is hardware-tested. The phone
 remains in root ADB recovery with original boot_b restored/readback-verified;
 the owner is away. Original boot_a also matches its backup. No partition layout,
 critical bootloader firmware or userdata erase was performed.

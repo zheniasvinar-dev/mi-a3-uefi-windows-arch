@@ -5,7 +5,12 @@ confirmed.** v19 reached Microsoft Windows PE 10.0.19041.1 and its graphical CMD
 v22 adds a hardware-confirmed SimpleInit menu, volume/Power input, Back chord
 and WinPE launch through Tools -> UEFI Boot Menu.
 
-Windows peripheral support is the current priority. v23 implements guarded
+Windows peripheral support is the current priority. The v24 software audit fixes
+five reproduced failure-path defects, passes 51 host tests, ten compiler
+configurations and 952 scenarios in a complete ARM64 Linux VM. Both USB and
+normal GUI firmware build. See SOFTWARE_AUDIT.md. v24 remains hardware-untested.
+
+The earlier v23 implements guarded
 inherited USB host preparation, restricted PMI632 OTG control, a gated ACPI
 xHCI node and a native ARM64 WinPE diagnostic. Both experimental USB and normal
 GUI firmware builds pass; 31 host tests pass. **Windows USB operation remains
@@ -20,6 +25,8 @@ does not establish a stable cable/hub connection or Windows support.
   its SimpleInit child source is `a22f214b`.
 - Build-only USB firmware: `artifacts/v23-windows-usb-experiment/`, source
   `0aa3c92`; exact image SHA256 is recorded with it.
+- Latest audited USB firmware: `artifacts/v24-usb-audit/`, source `670c5cc`;
+  not flashed. Windows USB operation remains unverified.
 - Updated WinPE: `artifacts/winpe-usb-media/`; only the startup script and our
   diagnostic EXE were changed. Microsoft loader/kernel binaries remain intact.
 - New WIM is installed on ESP with per-chunk and remounted SHA256 checks;
@@ -30,7 +37,7 @@ does not establish a stable cable/hub connection or Windows support.
   bundles in `artifacts/`, with deliverable checksums.
 
 The owner is away. The phone remains in root ADB recovery; original boot_b and
-untouched boot_a match their backup SHA256 values. v23 was not flashed. Automatic
+untouched boot_a match their backup SHA256 values. Neither v23 nor v24 was flashed. Automatic
 return from an unresponsive UEFI/Windows boot has not been validated, so physical
 OTG testing remains for an attended session. No immediate user action is needed.
 

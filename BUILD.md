@@ -82,9 +82,10 @@ See LINUX_BOOT_PROGRESS.md for the exact Linux source checksum, configuration, o
 
 The Windows handoff diagnostic also enables a Mi A3 inherited-storage read compatibility path: whole-LUN reads use 64-KiB chunks and below-4-GiB buffers. This is separate from the verified v16 Linux image. Twenty-one host tests pass, including actual C read-wrapper copy/error cases.
 
-The latest suite has 31 passing tests, including real C key/allocator/USB/PMIC
-checks and WinPE update refusal paths. The test log is
-`logs/usb-final-host-tests.txt`; these host results do not validate Windows USB.
+The latest suite has 51 passing tests, including real C/EDK2 ABI key/allocator/
+USB/PMIC checks, sanitizers, ARM64 user-mode emulation, AML execution and WinPE
+update fault injection. The test log is `logs/deep-audit-host-tests.txt`;
+these results do not validate physical Windows USB. See SOFTWARE_AUDIT.md.
 
 ## Official Windows PE preparation
 
@@ -147,3 +148,21 @@ firmware and SimpleInit bundles are checked by independent bare clones and
 `git fsck --full`. Evidence: `logs/edk2-msm-history-fetch.txt` and
 `logs/source-bundle-verification.json`. Do not substitute bundle creation alone
 for this portability check.
+
+## Additional ARM64 VM testing
+
+The audit installed `qemu-system-arm`, `qemu-efi-aarch64`, `qemu-user` and
+`mtools` with --no-install-recommends/--no-upgrade; no host reboot was performed.
+`scripts/test-qemu-firmware.py` builds real-ABI static ARM64 harnesses into a
+RAM-only initramfs and runs them under a checksum-verified Debian kernel:
+
+```sh
+python3 edk2-msm/scripts/test-qemu-firmware.py --output artifacts/new-vm-test
+```
+
+The selected output must not exist. Successful final audit output is under
+`artifacts/vm-audit/linux-final/`. It tests software against simulated MMIO,
+not Snapdragon hardware. The extra `prepare-qemu-winpe.py` creates a separate
+disposable WinPE VM disk; it never deploys to the phone. The two attempted WinPE
+VM configurations did not reach userspace; see SOFTWARE_AUDIT.md. Phone WinPE
+media remains unchanged by these VM experiments.

@@ -37,3 +37,14 @@ and USB_WINDOWS_PROGRESS.md for exact source and artifacts.
 20. The USB-diagnostic WIM is installed and remounted-hash-verified, but has not been booted. Its app starts standard Wpeinit and writes only X:\\laurel-usb-diag.log in volatile RAM; the log will not survive reset. No working remote Windows control or persistent diagnostic channel exists yet.
 
 21. Recovery ADB previously became unauthorized/offline and returned Protocol error. A phone recovery reboot plus host ADB restart using ADB_LIBUSB=1 restored access. Neither the backend nor USB reset alone is established as the root cause or a universal fix. Current recovery has CONFIG_DEVMEM=n and CONFIG_DEBUG_FS=n, so raw clock/PHY inspection is unavailable through those interfaces.
+
+22. Additional v24 tests reproduced and fixed repeat-preparation snapshot loss,
+incomplete Type-C fault checks, lost cleanup state after PMIC disable failure,
+and two ESP unmount omissions on transfer/cleanup errors. All51 host tests and
+the ARM64 Linux VM pass. This does not establish physical USB operation.
+
+23. Two isolated WinPE ARM64 TCG VM attempts did not reach diagnostic userspace;
+the cause is unresolved. The first trace is a self-branch with an SMC caller,
+the second PC0x200. The native WinPE diagnostic EXE therefore still lacks a
+runtime-confirmed result. Linux VM tests execute actual firmware C with simulated
+MMIO/PMIC and do not emulate this phone. See SOFTWARE_AUDIT.md.

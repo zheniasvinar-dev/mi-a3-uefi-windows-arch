@@ -126,3 +126,13 @@ retaining the previous WIM. Its boot and Windows USB operation are untested.
 Original boot_b is restored/readback-verified and the phone remains in root ADB
 recovery while the owner is away. See USB_WINDOWS_PROGRESS.md for the exact
 source, artifacts, resources, limits and next attended test.
+
+## v24 additional software audit
+
+At the owner's request, five reproduced failure-path defects were fixed and
+stricter source/xHCI resource checks were added. v24 builds, as does normal GUI;
+51 host tests, ten compiler configurations and 952 scenarios in an ARM64 Linux
+VM pass. Two separate generic WinPE VM attempts did not reach userspace, so no
+native diagnostic EXE result is claimed. No phone files/partitions changed during
+this audit. Physical USB and native Windows input remain untested. See
+SOFTWARE_AUDIT.md for the complete evidence and limits.

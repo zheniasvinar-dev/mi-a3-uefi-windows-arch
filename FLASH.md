@@ -1,8 +1,9 @@
 # Controlled boot-only testing
 
 Current checkpoint: the phone is in root ADB recovery with original boot_b
-restored and full SHA256 readback confirmed. The owner is away. v23 USB firmware
-is saved under `artifacts/v23-windows-usb-experiment/` and has not been flashed.
+restored and full SHA256 readback confirmed. The owner is away. Latest v24 USB
+firmware is saved under `artifacts/v24-usb-audit/` and has not been flashed;
+the earlier v23 snapshot remains preserved.
 The GUI/Back image v22 remains the last confirmed menu firmware. Preserve this
 recovery control path until an attended accessory test is possible; automatic
 return from a hung UEFI/Windows boot is not validated.
@@ -44,7 +45,7 @@ A boot is confirmed by execution evidence: a distinct diagnostic pattern, readab
 
 Power + Volume Down returns the tested phone to Fastboot. If USB is absent, identify the actual screen/mode and reconnect the cable; do not run an unrestricted writer against another device.
 
-For the future v23 USB test, the root-menu `Windows PE USB host test` entry is
+For the future v24 USB test, the root-menu `Windows PE USB host test` entry is
 required: Tools -> UEFI Boot Menu -> Windows PE bypasses USB preparation. The
 phone must detect an actual OTG peripheral/source role. A PC cable leaves it as
 a sink and is rejected by the preparation guard. Record clock/PHY/PMIC messages

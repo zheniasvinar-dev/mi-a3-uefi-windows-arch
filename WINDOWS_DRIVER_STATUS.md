@@ -2,6 +2,8 @@
 
 Core Windows PE ARM64 kernel/userspace and inherited framebuffer output work.
 This table distinguishes that milestone from native peripheral-driver support.
+The v24 software audit is in SOFTWARE_AUDIT.md: 51 host tests and ARM64 VM tests
+pass, with hardware USB still untested.
 No complete compatible Mi A3 Windows pack was found in the inspected WOA-Drivers
 revision `524346372da2091e905164841317f35c35947a82`. A related SoC INF or binary
 is not proof of SM6125 compatibility.

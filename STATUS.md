@@ -5,8 +5,10 @@ have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
 keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows
 desktop and native Windows phone peripheral support remain incomplete.
 
-Current priority is Windows USB/OTG. v23 is implemented, builds and passes
-31 host tests, but its hardware execution has **not been attempted**. The new
+Current priority is Windows USB/OTG. v24 fixes five failure-path defects found
+after v23 and passes 51 host tests, ten compiler configurations and 952 scenarios
+in an ARM64 Linux VM. USB and normal GUI firmware both build. Its hardware
+execution has **not been attempted**. See SOFTWARE_AUDIT.md. The new
 diagnostic WinPE WIM is installed on ESP with remounted SHA256 readback; the
 previous working WIM is retained. See USB_WINDOWS_PROGRESS.md.
 
@@ -40,7 +42,7 @@ backup. No GPT, critical bootloader partition or userdata erase was performed.
 | Android/recovery launch from GUI | Investigating | Existing loader identified; Mi A3 handoff unverified; deferred |
 | Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
 | Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
-| USB host handoff / PMIC guard in UEFI | Builds successfully | v23 actual C tests and firmware validation pass; phone execution unattempted |
+| USB host handoff / PMIC guard in UEFI | Builds successfully | v24 actual C/EDK2 ABI tests, ARM64 VM and firmware validation pass; phone execution unattempted |
 | USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
 | ARM64 WinPE USB inventory app | Builds successfully | Native PE built/import-checked and packed into verified WIM; runtime untested |
 | USB diagnostic WIM deployment | Hardware tested | File-only ESP installation and remounted SHA256; WIM not booted |
@@ -56,6 +58,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-linux-initramfs-working-v16` (`2f88156`) and
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
+Latest audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`), hardware-untested.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,

@@ -3,7 +3,8 @@
 Current checkpoint (2026-10-26): original boot_b was restored after the v22 GUI
 test and independently rehashed in recovery. Final boot_a and boot_b SHA256 both
 match `backups/manifest.json`; see `logs/usb-final-recovery-state.txt`. Root ADB
-works and the phone remains in recovery. v23 USB firmware was not flashed.
+works and the phone remains in recovery. Neither v23 nor v24 USB firmware was
+flashed. The software/VM audit did not change any phone files or partitions.
 
 ## Tested path
 

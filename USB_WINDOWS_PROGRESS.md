@@ -1,5 +1,12 @@
 # Windows USB/OTG development checkpoint — 2026-10-26
 
+Latest continuation: v24 (`670c5cc`) fixes five reproduced failure-path defects,
+adds stricter source/capability checks and passes 51 host tests, ten compiler
+configurations and an ARM64 Linux VM. USB and normal GUI builds pass. See
+SOFTWARE_AUDIT.md for exact evidence, failed WinPE VM attempts and limits.
+v24 has not been flashed. The v23 experiment and deployment record below remain
+the baseline; the phone's diagnostic WIM and original boot partitions are unchanged.
+
 Windows PE ARM64 boots, including from the working v22 graphical menu. The owner
 reported no usable OTG and no hub indicator in WinPE. No Windows VBUS voltage
 was measured. USB firmware preparation, Windows enumeration and physical input
