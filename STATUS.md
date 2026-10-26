@@ -1,5 +1,22 @@
 # Component status — 2026-10-26
 
+## Owner-requested stop after v27 observation
+
+Work stopped at the owner's request. The phone remains on the v27 USB diagnostic
+screen; no restoration, reboot or further flash was performed after the stop.
+v27 is physically confirmed: PMI632 subtype0x25, DRP success, attachment state
+0x25 and source0x04 pass the corrected source guard. GCC inspection then stops
+with EFI_NOT_READY: PHY AHB is0x80000000 (disabled), and the master clock is
+reported halted. VBUS enable was not requested; the hub indicator remained off.
+See `logs/photos/v27-usb-clocks-not-ready.jpg` and the version's observation JSON.
+
+Next work: inspect master RCGR command/configuration, implement source-verified
+clock enable/rollback, then test power before binding standard EDK2 xHCI/USB
+keyboard drivers. No v28 implementation or build has been made. Official full
+Windows media is prepared on the PC; it has not been deployed to the phone.
+
+Historical version notes below retain their earlier observation states.
+
 Real Renegade UEFI, Linux diagnostic PID 1 and Windows PE ARM64 graphical CMD
 have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
 keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows

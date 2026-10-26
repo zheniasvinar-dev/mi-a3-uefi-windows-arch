@@ -1,5 +1,7 @@
 # Saved result — 2026-10-26
 
+**Paused at owner request:** v27 reached USB clock diagnostics; PHY AHB is off and master clock halted. OTG remains unresolved. Phone left unchanged on that screen. See STATUS.md for the saved checkpoint.
+
 Real Renegade UEFI on this Xiaomi Mi A3 has booted EFI Shell, Linux diagnostic
 PID1 and Microsoft Windows PE ARM64 graphical CMD. The SimpleInit graphical menu,
 physical volume/Power keys, both-volume Back and menu-to-WinPE launch are
