@@ -139,3 +139,11 @@ bundles are `artifacts/edk2-msm-laurel-sprout.bundle` and
 `artifacts/mi-a3-workspace.bundle`; they contain Git sources, not binary Windows
 media, private backups or generated build directories. Deliverable hashes are
 in `artifacts/SHA256SUMS-deliverables`.
+
+The initial firmware clone was shallow. An independent bundle clone exposed
+missing parent history even though bundle creation itself succeeded. Full
+history was fetched from the official upstream at the pinned base; refreshed
+firmware and SimpleInit bundles are checked by independent bare clones and
+`git fsck --full`. Evidence: `logs/edk2-msm-history-fetch.txt` and
+`logs/source-bundle-verification.json`. Do not substitute bundle creation alone
+for this portability check.
