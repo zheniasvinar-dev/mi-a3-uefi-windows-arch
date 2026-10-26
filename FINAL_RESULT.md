@@ -1,6 +1,6 @@
 # Saved result — 2026-10-26
 
-**USB power confirmed in v28:** the hub indicator lights and host preparation succeeds. v29 adds native menu USB keyboard support, passes56 tests and is flashed to boot_b; physical input observation pending. See STATUS.md.
+**USB power confirmed in v28:** the hub indicator lights and host preparation succeeds. v30 fixes the native USB action to stay inside the live menu, passes57 tests and is flashed to boot_b; physical input observation pending. See STATUS.md.
 
 Real Renegade UEFI on this Xiaomi Mi A3 has booted EFI Shell, Linux diagnostic
 PID1 and Microsoft Windows PE ARM64 graphical CMD. The SimpleInit graphical menu,

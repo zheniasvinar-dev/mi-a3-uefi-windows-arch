@@ -1,5 +1,17 @@
 # Known issues and actual failures
 
+## v29 GUI action / v30 correction
+
+v29's USB menu action ran after normal boot handling destroyed LVGL. The owner
+reported a transition into Windows, without confirmed USB input. The shared
+menu's return path tried to rebuild its screen without `gui_pre_init`, and a
+keyboard hotplug notification could touch the old LVGL input device. v30 keeps
+explicitly flagged local USB actions in the active GUI, invalidates the screen
+for redraw and closes keyboard notifications when the GUI actually exits.
+57 host tests pass; the physical correction is awaiting observation. v28
+remains the separate firmware checkpoint with confirmed USB power/preparation.
+
+
 GUI continuation: v20 crashed in SimpleInit `free` called by Lua. v21 fixed
 NULL-pointer arithmetic UB, allocation overflow and realloc copy sizes; the
 owner confirmed the GUI and tools. Virtual-keyboard navigation could trap the

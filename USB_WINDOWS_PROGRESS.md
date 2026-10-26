@@ -1,25 +1,26 @@
 # USB/OTG development checkpoint — 2026-10-26
 
-## v28 USB power confirmed; v29 native keyboard test active
+## v28 power confirmed; v30 live-menu USB input test active
 
-The owner confirmed the hub indicator is powered in v28. Its photo shows host
-preparation EFI_SUCCESS, PHY AHB enabled, DWC3 ID0x5533330A, xHCI cap0x01100020
-and parameters0x02000340. VBUS voltage is unmeasured. The master clock was already
-ready in this run: only PHY AHB bit0 changed; no master force-enable was needed.
-Photo: `logs/photos/v28-usb-host-power-success.jpg`.
+v28 physically confirmed board host preparation Success and a powered hub.
+Photo shows DWC3 ID0x5533330A, xHCI cap0x01100020/parameters0x02000340,
+PHY AHB enabled. The master clock was already ready in that run; root force-
+enable was not needed. VBUS voltage remains unmeasured.
 
-v29 source44558b4 adds standard EDK2 XhciDxe/UsbKbDxe, guarded non-coherent XHCI
-registration and a menu action that keeps the host active for keyboard input.
-Cleanup verifies halt before releasing buffers, disconnects drivers before
-clock/PMIC rollback and retains ownership on failure. SimpleInit childc10bd4c5
-validates cached keyboard handles across unplug/removal. All56 host tests pass,
-including GCC/Clang sanitizers and AArch64 execution. The variadic X64 harness
-also exposed a missing explicit EFI calling convention; host tests now select
-Microsoft EFIAPI while ARM64 uses its native ABI.
+v29 added standard EDK2 XhciDxe/UsbKbDxe and guarded non-coherent registration.
+The owner observed a transition into Windows instead of returning to the menu,
+then reported no usable Windows output/input. Native controller binding and
+keyboard input were not confirmed. Code inspection reproduced the control-flow
+problem: ordinary boot entries destroy LVGL before invoking the board action,
+then attempt to redraw without recreating LVGL. Keyboard installation could
+also notify a stale GUI input pointer during that interval.
 
-v29 is built, structurally validated, flashed only to boot_b and rebooted.
-Native controller binding and menu keyboard input are awaiting physical
-observation. No successful host-prepared Windows USB boot is claimed.
+v30 sourceaef440d / SimpleInit5e7e2a66 runs flagged USB actions inside the live
+GUI and closes keyboard protocol notifications on GUI teardown. All57 tests
+pass, including GCC/Clang sanitizers, ARM64 execution, cached-protocol lifetime
+and local-action routing. Firmware/image/ACPI checks pass. It is flashed only
+to boot_b and rebooted; actual menu keyboard input is awaiting observation.
+No successful host-prepared Windows USB boot or installed desktop is claimed.
 
 Historical version notes below retain their earlier observation states.
 
@@ -57,7 +58,7 @@ See USB_RELATED_PLATFORMS.md for exact source, similar devices and differences.
 
 ## Current phone and preserved files
 
-Phone serial a085d4d6d474, active slot b, currently testing v29. Preflight checks
+Phone serial a085d4d6d474, active slot b, currently testing v30. Preflight checks
 verify product, unlock state, both64MiB boot partition sizes, active slot,
 battery-safe threshold and both serial-bound backup hashes. boot_a is untouched;
 boot_b contains the test firmware. Original boot_b can be restored through the

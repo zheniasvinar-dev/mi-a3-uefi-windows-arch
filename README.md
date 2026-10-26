@@ -1,6 +1,6 @@
 # Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
 
-**USB power confirmed in v28:** the hub indicator lights and host preparation succeeds. v29 adds native menu USB keyboard support, passes56 tests and is flashed to boot_b; physical input observation pending. See STATUS.md.
+**USB power confirmed in v28:** the hub indicator lights and host preparation succeeds. v30 fixes the native USB action to stay inside the live menu, passes57 tests and is flashed to boot_b; physical input observation pending. See STATUS.md.
 
 **Attended USB test:** v26 successfully switched PMI632 from sink-only to DRP,
 but host preparation stopped at an overly generic attachment guard. v27 uses

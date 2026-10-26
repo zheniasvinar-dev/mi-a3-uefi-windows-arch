@@ -1,25 +1,26 @@
 # Component status — 2026-10-26
 
-## v28 USB power confirmed; v29 native keyboard test active
+## v28 power confirmed; v30 live-menu USB input test active
 
-The owner confirmed the hub indicator is powered in v28. Its photo shows host
-preparation EFI_SUCCESS, PHY AHB enabled, DWC3 ID0x5533330A, xHCI cap0x01100020
-and parameters0x02000340. VBUS voltage is unmeasured. The master clock was already
-ready in this run: only PHY AHB bit0 changed; no master force-enable was needed.
-Photo: `logs/photos/v28-usb-host-power-success.jpg`.
+v28 physically confirmed board host preparation Success and a powered hub.
+Photo shows DWC3 ID0x5533330A, xHCI cap0x01100020/parameters0x02000340,
+PHY AHB enabled. The master clock was already ready in that run; root force-
+enable was not needed. VBUS voltage remains unmeasured.
 
-v29 source44558b4 adds standard EDK2 XhciDxe/UsbKbDxe, guarded non-coherent XHCI
-registration and a menu action that keeps the host active for keyboard input.
-Cleanup verifies halt before releasing buffers, disconnects drivers before
-clock/PMIC rollback and retains ownership on failure. SimpleInit childc10bd4c5
-validates cached keyboard handles across unplug/removal. All56 host tests pass,
-including GCC/Clang sanitizers and AArch64 execution. The variadic X64 harness
-also exposed a missing explicit EFI calling convention; host tests now select
-Microsoft EFIAPI while ARM64 uses its native ABI.
+v29 added standard EDK2 XhciDxe/UsbKbDxe and guarded non-coherent registration.
+The owner observed a transition into Windows instead of returning to the menu,
+then reported no usable Windows output/input. Native controller binding and
+keyboard input were not confirmed. Code inspection reproduced the control-flow
+problem: ordinary boot entries destroy LVGL before invoking the board action,
+then attempt to redraw without recreating LVGL. Keyboard installation could
+also notify a stale GUI input pointer during that interval.
 
-v29 is built, structurally validated, flashed only to boot_b and rebooted.
-Native controller binding and menu keyboard input are awaiting physical
-observation. No successful host-prepared Windows USB boot is claimed.
+v30 sourceaef440d / SimpleInit5e7e2a66 runs flagged USB actions inside the live
+GUI and closes keyboard protocol notifications on GUI teardown. All57 tests
+pass, including GCC/Clang sanitizers, ARM64 execution, cached-protocol lifetime
+and local-action routing. Firmware/image/ACPI checks pass. It is flashed only
+to boot_b and rebooted; actual menu keyboard input is awaiting observation.
+No successful host-prepared Windows USB boot or installed desktop is claimed.
 
 Historical version notes below retain their earlier observation states.
 
@@ -31,7 +32,7 @@ desktop and native Windows phone peripheral support remain incomplete.
 Current priority is keyboard operation in the UEFI menu, followed by Windows.
 Physical USB power and full board preparation are confirmed in v28. Native USB
 keyboard integration is implemented and built in v29, with physical input still
-unverified. The test phone currently runs v29.
+unverified. The test phone currently runs v30.
 
 The official full Windows10Pro ARM64 image is downloaded, exported, resource-
 verified and its boot manager/loader/kernel signatures checked on the PC.
@@ -90,7 +91,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
-Latest source: v29 `44558b4`, SimpleInit `c10bd4c5`; physical input observation pending.
+Latest source: v30 `aef440d`, SimpleInit `5e7e2a66`; physical input observation pending.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,
