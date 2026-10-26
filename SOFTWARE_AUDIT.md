@@ -121,3 +121,15 @@ for its generic-machine scope, and Microsoft's
 [USB ACPI namespace requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/bringup/other-acpi-namespace-objects)
 for host-controller identification/resources. Local sources and executed test
 artifacts provide the evidence for implementation-specific statements above.
+
+## v29 host calling-convention correction
+
+The new native USB registration test exercises real variadic arguments. It
+exposed that the EDK2 X64 GCC header expects its caller ABI from build flags:
+the earlier native Linux harness used SysV EFIAPI with Microsoft VA_LIST. Earlier
+tests did not consume variadic arguments; their type sizes and ARM64 runs remain
+valid, but the X64 EFI ABI claim was too strong. v29 explicitly sets ms_abi on
+X64 EFIAPI and reruns the production C tests under GCC/Clang sanitizers. ARM64
+continues to use its correct native ABI. The complete56-test suite passes,
+including native USB start/stop failures and freed keyboard-interface checks.
+Evidence: `logs/v29-host-tests.txt`. No QEMU result is treated as physical USB.

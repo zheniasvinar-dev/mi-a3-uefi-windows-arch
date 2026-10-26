@@ -1,26 +1,27 @@
 # USB/OTG development checkpoint — 2026-10-26
 
-## Resumed: v28 USB clock experiment
+## v28 USB power confirmed; v29 native keyboard test active
 
-The owner resumed development. v28 source8b65f15 passes55 host tests (including
-GCC/Clang sanitizers and AArch64 execution), builds and has been flashed to
-verified boot_b. Screen observation is pending. It enables only PHY AHB bit0,
-master root force-enable bit1 and, if required, master branch bit0. Existing
-mux/divider/PLL/voltage settings are preserved. Waits are bounded; failures
-restore the owned bits and retain retry state if restoration is unconfirmed.
+The owner confirmed the hub indicator is powered in v28. Its photo shows host
+preparation EFI_SUCCESS, PHY AHB enabled, DWC3 ID0x5533330A, xHCI cap0x01100020
+and parameters0x02000340. VBUS voltage is unmeasured. The master clock was already
+ready in this run: only PHY AHB bit0 changed; no master force-enable was needed.
+Photo: `logs/photos/v28-usb-host-power-success.jpg`.
 
-The v27 photo established successful attachment detection followed by stopped
-master/PHY AHB clocks. v28 tests recovery of that specific inherited state.
-No native UEFI xHCI binding or working USB keyboard is claimed. Phone firmware
-is currently v28; no critical partition, GPT or userdata change was made.
+v29 source44558b4 adds standard EDK2 XhciDxe/UsbKbDxe, guarded non-coherent XHCI
+registration and a menu action that keeps the host active for keyboard input.
+Cleanup verifies halt before releasing buffers, disconnects drivers before
+clock/PMIC rollback and retains ownership on failure. SimpleInit childc10bd4c5
+validates cached keyboard handles across unplug/removal. All56 host tests pass,
+including GCC/Clang sanitizers and AArch64 execution. The variadic X64 harness
+also exposed a missing explicit EFI calling convention; host tests now select
+Microsoft EFIAPI while ARM64 uses its native ABI.
+
+v29 is built, structurally validated, flashed only to boot_b and rebooted.
+Native controller binding and menu keyboard input are awaiting physical
+observation. No successful host-prepared Windows USB boot is claimed.
 
 Historical version notes below retain their earlier observation states.
-
-Current hardware priority: USB power and keyboard in the UEFI menu, followed by
-Windows. v27 source `b415f2f` passes54 host tests, builds, and has been flashed
-only to verified boot_b. The owner is observing its dedicated diagnostic.
-Native UEFI xHCI registration/binding is not implemented yet; no working USB
-keyboard, VBUS voltage measurement or host-prepared Windows boot is claimed.
 
 ## Actual attended results
 
@@ -39,8 +40,8 @@ keyboard, VBUS voltage measurement or host-prepared Windows boot is claimed.
 - v27 corrects attachment detection to the matching downstream handler:
   STATE_MACHINE0x1509 bit5, MISC bit6 and source-status0x04/0x08. It checks
   actual PMI632 subtype0x25 before preparation and again before PMIC writes.
-  External VBUS/overvoltage and software-control checks remain. Screen result
-  is pending; this is not evidence that the correction works physically.
+  External VBUS/overvoltage and software-control checks remain. Its photo
+  confirms attachment passed, then the clock guard stopped at disabled PHY AHB.
 
 MISC bit7 alone was previously treated as a conclusive fault. That assumption
 was too broad for this PMI632 source path: downstream `smblib_src_lpd` examines
@@ -48,9 +49,15 @@ source debug accessories, while the observed source0x04 follows the powered-
 USB-sink path. v27 still rejects debug/audio/no-attachment and VBUS errors.
 See USB_RELATED_PLATFORMS.md for exact source, similar devices and differences.
 
+- v28 enables PHY AHB without changing the inherited clock mux/divider. Photo
+  confirms final preparation Success and the owner reports a powered hub.
+  Native keyboard input was not implemented in that version.
+- v29 adds native EDK2 xHCI/USB keyboard binding and hotplug lifetime protection.
+  It is flashed and awaiting actual menu keyboard input results.
+
 ## Current phone and preserved files
 
-Phone serial a085d4d6d474, active slot b, currently testing v27. Preflight checks
+Phone serial a085d4d6d474, active slot b, currently testing v29. Preflight checks
 verify product, unlock state, both64MiB boot partition sizes, active slot,
 battery-safe threshold and both serial-bound backup hashes. boot_a is untouched;
 boot_b contains the test firmware. Original boot_b can be restored through the

@@ -1,18 +1,25 @@
 # Component status — 2026-10-26
 
-## Resumed: v28 USB clock experiment
+## v28 USB power confirmed; v29 native keyboard test active
 
-The owner resumed development. v28 source8b65f15 passes55 host tests (including
-GCC/Clang sanitizers and AArch64 execution), builds and has been flashed to
-verified boot_b. Screen observation is pending. It enables only PHY AHB bit0,
-master root force-enable bit1 and, if required, master branch bit0. Existing
-mux/divider/PLL/voltage settings are preserved. Waits are bounded; failures
-restore the owned bits and retain retry state if restoration is unconfirmed.
+The owner confirmed the hub indicator is powered in v28. Its photo shows host
+preparation EFI_SUCCESS, PHY AHB enabled, DWC3 ID0x5533330A, xHCI cap0x01100020
+and parameters0x02000340. VBUS voltage is unmeasured. The master clock was already
+ready in this run: only PHY AHB bit0 changed; no master force-enable was needed.
+Photo: `logs/photos/v28-usb-host-power-success.jpg`.
 
-The v27 photo established successful attachment detection followed by stopped
-master/PHY AHB clocks. v28 tests recovery of that specific inherited state.
-No native UEFI xHCI binding or working USB keyboard is claimed. Phone firmware
-is currently v28; no critical partition, GPT or userdata change was made.
+v29 source44558b4 adds standard EDK2 XhciDxe/UsbKbDxe, guarded non-coherent XHCI
+registration and a menu action that keeps the host active for keyboard input.
+Cleanup verifies halt before releasing buffers, disconnects drivers before
+clock/PMIC rollback and retains ownership on failure. SimpleInit childc10bd4c5
+validates cached keyboard handles across unplug/removal. All56 host tests pass,
+including GCC/Clang sanitizers and AArch64 execution. The variadic X64 harness
+also exposed a missing explicit EFI calling convention; host tests now select
+Microsoft EFIAPI while ARM64 uses its native ABI.
+
+v29 is built, structurally validated, flashed only to boot_b and rebooted.
+Native controller binding and menu keyboard input are awaiting physical
+observation. No successful host-prepared Windows USB boot is claimed.
 
 Historical version notes below retain their earlier observation states.
 
@@ -21,14 +28,10 @@ have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
 keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows
 desktop and native Windows phone peripheral support remain incomplete.
 
-Current priority is USB power and keyboard operation **in the UEFI menu first**.
-v24 booted our WinPE diagnostic: eight processors,3042MiB RAM, Wpeinit exit0.
-v25 exposed inherited sink-only mode0x02. v26 successfully switched to DRP0x00,
-but the generic CC/debounce predicate rejected MISC0xC0/source0x04. v27 uses
-PMI632's actual attachment register0x1509, verifies subtype0x25 and retains
-external-VBUS, overvoltage, software-control and EE ownership checks. It passes
-54 host tests, builds and has been flashed to boot_b; screen result pending.
-There is no native UEFI xHCI controller registration yet. OTG is not working.
+Current priority is keyboard operation in the UEFI menu, followed by Windows.
+Physical USB power and full board preparation are confirmed in v28. Native USB
+keyboard integration is implemented and built in v29, with physical input still
+unverified. The test phone currently runs v29.
 
 The official full Windows10Pro ARM64 image is downloaded, exported, resource-
 verified and its boot manager/loader/kernel signatures checked on the PC.
@@ -68,8 +71,8 @@ SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 | Android/recovery launch from GUI | Investigating | Existing loader identified; Mi A3 handoff unverified; deferred |
 | Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
 | Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
-| USB host handoff / PMIC guard in UEFI | Hardware tested | v26 DRP write/readback succeeds; preparation stops at attachment guard; v27 corrected guard awaiting observation |
-| Native UEFI xHCI / USB keyboard | Investigating | Standard EDK2 components identified; controller not registered/bound yet |
+| USB host handoff / PMIC guard in UEFI | Hardware tested | v28 final preparation Success; actual hub indicator powered; voltage unmeasured |
+| Native UEFI xHCI / USB keyboard | Builds successfully | v29 standard EDK2 binding and hotplug lifetime checks implemented; physical observation pending |
 | USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
 | ARM64 WinPE USB inventory app | Working | v24 photo confirms six inventory samples and Wpeinit exit0 on physical phone |
 | USB diagnostic WIM deployment | Working | File-only installation verified; v24 photo confirms boot into diagnostic userspace |
@@ -87,7 +90,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
-Latest source: v27 `b415f2f`; hardware observation pending.
+Latest source: v29 `44558b4`, SimpleInit `c10bd4c5`; physical input observation pending.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,
