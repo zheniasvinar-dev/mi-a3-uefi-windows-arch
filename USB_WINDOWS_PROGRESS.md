@@ -1,19 +1,18 @@
 # USB/OTG development checkpoint — 2026-10-26
 
-## Owner-requested stop after v27 observation
+## Resumed: v28 USB clock experiment
 
-Work stopped at the owner's request. The phone remains on the v27 USB diagnostic
-screen; no restoration, reboot or further flash was performed after the stop.
-v27 is physically confirmed: PMI632 subtype0x25, DRP success, attachment state
-0x25 and source0x04 pass the corrected source guard. GCC inspection then stops
-with EFI_NOT_READY: PHY AHB is0x80000000 (disabled), and the master clock is
-reported halted. VBUS enable was not requested; the hub indicator remained off.
-See `logs/photos/v27-usb-clocks-not-ready.jpg` and the version's observation JSON.
+The owner resumed development. v28 source8b65f15 passes55 host tests (including
+GCC/Clang sanitizers and AArch64 execution), builds and has been flashed to
+verified boot_b. Screen observation is pending. It enables only PHY AHB bit0,
+master root force-enable bit1 and, if required, master branch bit0. Existing
+mux/divider/PLL/voltage settings are preserved. Waits are bounded; failures
+restore the owned bits and retain retry state if restoration is unconfirmed.
 
-Next work: inspect master RCGR command/configuration, implement source-verified
-clock enable/rollback, then test power before binding standard EDK2 xHCI/USB
-keyboard drivers. No v28 implementation or build has been made. Official full
-Windows media is prepared on the PC; it has not been deployed to the phone.
+The v27 photo established successful attachment detection followed by stopped
+master/PHY AHB clocks. v28 tests recovery of that specific inherited state.
+No native UEFI xHCI binding or working USB keyboard is claimed. Phone firmware
+is currently v28; no critical partition, GPT or userdata change was made.
 
 Historical version notes below retain their earlier observation states.
 

@@ -1,6 +1,6 @@
 # Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
 
-**Paused at owner request:** v27 reached USB clock diagnostics; PHY AHB is off and master clock halted. OTG remains unresolved. Phone left unchanged on that screen. See STATUS.md for the saved checkpoint.
+**Development resumed:** v28 adds guarded USB clock enable/rollback, passes55 tests and is flashed to boot_b; screen observation pending. OTG remains unresolved. See STATUS.md.
 
 **Attended USB test:** v26 successfully switched PMI632 from sink-only to DRP,
 but host preparation stopped at an overly generic attachment guard. v27 uses

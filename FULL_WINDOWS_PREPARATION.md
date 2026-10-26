@@ -55,7 +55,11 @@ Fastboot reported `win` size0x600001000 (24GiB +4KiB). Its previous contents,
 sector size, filesystem health and recoverable backup remain to be checked
 read-only in recovery. Existing Android/userdata and GPT have been preserved.
 The prepared WIM is about4GiB compressed; logical uncompressed image size is
-15,697,592,224 bytes. Available runtime/update space still needs evaluation.
+15,697,592,224 bytes. Available runtime/update space still needs evaluation. The WIM alone is below
+the FAT32 single-file limit, but it cannot coexist with the current WinPE files
+on the existing roughly4GiB ESP. Deployment needs separate staging or host-side
+application after storage identity and backup checks; do not overwrite WinPE
+to make room.
 
 UEFI UFS reads and Windows RAM-disk boot are proven. **Native Windows UFS is
 unverified**, and the current minimal DSDT does not expose a tested UFS device.
