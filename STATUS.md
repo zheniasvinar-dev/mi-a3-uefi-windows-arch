@@ -5,21 +5,26 @@ have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
 keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows
 desktop and native Windows phone peripheral support remain incomplete.
 
-Current priority is Windows USB/OTG. v24 fixes five failure-path defects found
-after v23 and passes 51 host tests, ten compiler configurations and 952 scenarios
-in an ARM64 Linux VM. USB and normal GUI firmware both build. Its hardware
-execution is now **awaiting observation after the attended flash/reboot**. See
-SOFTWARE_AUDIT.md for the preceding host audit. The new
-diagnostic WinPE WIM is installed on ESP with remounted SHA256 readback; the
-previous working WIM is retained. See USB_WINDOWS_PROGRESS.md.
+Current priority is USB power and keyboard operation **in the UEFI menu first**.
+v24 booted our WinPE diagnostic: eight processors,3042MiB RAM, Wpeinit exit0.
+v25 exposed inherited sink-only mode0x02. v26 successfully switched to DRP0x00,
+but the generic CC/debounce predicate rejected MISC0xC0/source0x04. v27 uses
+PMI632's actual attachment register0x1509, verifies subtype0x25 and retains
+external-VBUS, overvoltage, software-control and EE ownership checks. It passes
+54 host tests, builds and has been flashed to boot_b; screen result pending.
+There is no native UEFI xHCI controller registration yet. OTG is not working.
 
-The owner returned and explicitly authorized attended hardware tests. v24 has
-now been flashed only to boot_b and reboot requested; execution and USB results
-are awaiting screen observation. Before flashing, recovery readback confirmed
-both original boot partitions and both installed/retained WinPE WIM hashes;
-battery was100%. boot_a remains untouched. No GPT, critical bootloader partition
-or userdata erase was performed. Current evidence is in
-`artifacts/v24-usb-audit/hardware-observation.json` and `logs/v24-hardware-*.json`.
+The official full Windows10Pro ARM64 image is downloaded, exported, resource-
+verified and its boot manager/loader/kernel signatures checked on the PC.
+Deployment has not started; native Windows UFS is still unverified. See
+FULL_WINDOWS_PREPARATION.md and USB_RELATED_PLATFORMS.md.
+
+Before attended testing, recovery readback confirmed both original boot hashes
+and installed/retained WinPE WIM hashes. boot_a remains untouched. No GPT,
+critical bootloader partition or userdata erase was performed. Current evidence:
+`artifacts/v26-usb-drp/hardware-observation.json`,
+`artifacts/v27-usb-attach-state/`, `logs/v27-host-tests.txt`.
+SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 
 | Component | Status | Evidence / limit |
 | --- | --- | --- |
@@ -47,23 +52,26 @@ or userdata erase was performed. Current evidence is in
 | Android/recovery launch from GUI | Investigating | Existing loader identified; Mi A3 handoff unverified; deferred |
 | Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
 | Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
-| USB host handoff / PMIC guard in UEFI | Builds successfully | v24 actual C/EDK2 ABI tests, ARM64 VM and firmware validation pass; flash/reboot completed; execution observation pending |
+| USB host handoff / PMIC guard in UEFI | Hardware tested | v26 DRP write/readback succeeds; preparation stops at attachment guard; v27 corrected guard awaiting observation |
+| Native UEFI xHCI / USB keyboard | Investigating | Standard EDK2 components identified; controller not registered/bound yet |
 | USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
-| ARM64 WinPE USB inventory app | Builds successfully | Native PE built/import-checked and packed into verified WIM; runtime untested |
-| USB diagnostic WIM deployment | Hardware tested | File-only ESP installation and remounted SHA256; WIM not booted |
-| Native Windows USB/OTG keyboard/mouse | Investigating | Prior WinPE had no usable OTG; v23 requires physical accessory testing |
+| ARM64 WinPE USB inventory app | Working | v24 photo confirms six inventory samples and Wpeinit exit0 on physical phone |
+| USB diagnostic WIM deployment | Working | File-only installation verified; v24 photo confirms boot into diagnostic userspace |
+| Native Windows USB/OTG keyboard/mouse | Investigating | No usable OTG or hub indicator; normal v24 WinPE inventory reports zero USB/HID; successful host-prepared Windows boot not demonstrated |
 | Windows touchscreen | Investigating | Actual Focaltech fts_ts at I2C1/0x38 identified; no Windows driver |
 | Native Windows GPU/power/battery/audio/Wi-Fi | Not started | No compatible complete SM6125 driver set established |
-| Windows CPU count / SMP | Investigating | New inventory can report it; no measured result yet |
+| Windows CPU enumeration | Hardware tested | Native diagnostic on phone reports8 processors; per-core load/stability untested |
 | Windows stability duration | Investigating | No timed soak test |
 | Installed Windows desktop | Not started | No Explorer desktop demonstrated |
+| Full Windows ARM64 media preparation | Implemented | Official19045.3803 Pro WIM, integrity and three boot-file signatures verified; not deployed |
 | Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs and opt-in legacy SMCCC workaround |
 
 Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-linux-initramfs-working-v16` (`2f88156`) and
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
-Latest audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`); attended flash/reboot completed, result pending.
+Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
+Latest source: v27 `b415f2f`; hardware observation pending.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,

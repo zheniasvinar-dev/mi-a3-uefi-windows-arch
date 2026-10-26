@@ -136,3 +136,24 @@ VM pass. Two separate generic WinPE VM attempts did not reach userspace, so no
 native diagnostic EXE result is claimed. No phone files/partitions changed during
 this audit. Physical USB and native Windows input remain untested. See
 SOFTWARE_AUDIT.md for the complete evidence and limits.
+
+## v24 native diagnostic observed on the phone
+
+Photo `logs/photos/v24-winpe-usb-zero.jpg` confirms our native ARM64 diagnostic
+ran, reported eight processors and3042MiB total RAM/free2586MiB, and completed
+six USB inventory samples with Wpeinit exit0. xHCI/USB/HID/key counts were zero.
+The owner confirmed selecting normal WinPE through the tools/options menu, so
+this run bypassed USB preparation. It is not evidence of a failed host-init
+attempt. The phone was returned to verified Fastboot and rebooted for a second
+attempt using the explicit root-menu USB test entry. v25/v26 subsequently
+confirmed sink-only handoff and a successful guarded DRP transition in a
+dedicated UEFI diagnostic, without a completed host-prepared Windows boot.
+
+## Full Windows media prepared on PC
+
+Official Microsoft Windows10Pro ARM64 22H2 build19045.3803 is available as
+`artifacts/windows-full/install.wim`. Catalog size/SHA1, WIM integrity, ARM64 PE
+headers and Microsoft Authenticode/timestamps for bootmgfw/winload/ntoskrnl pass.
+No installed desktop, native Windows UFS access, format or WIM apply has occurred.
+See FULL_WINDOWS_PREPARATION.md for precise hashes, provenance and remaining
+storage/BCD requirements. The current hardware priority is native UEFI USB.

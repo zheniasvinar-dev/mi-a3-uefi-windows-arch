@@ -1,16 +1,17 @@
 # Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
 
-**Attended hardware test in progress:** after the owner's return, v24 was written
-to boot_b and reboot requested. Menu/USB/WinPE observation is pending; see
-STATUS.md and `artifacts/v24-usb-audit/hardware-observation.json`. Recovery and
-software-audit state described below preceded this new flash.
+**Attended USB test:** v26 successfully switched PMI632 from sink-only to DRP,
+but host preparation stopped at an overly generic attachment guard. v27 uses
+the Mi A3 driver's actual state register and is flashed to boot_b; observation
+pending. USB power/input remain unresolved. See [STATUS.md](STATUS.md).
 
 The SimpleInit graphical menu, physical volume/Power navigation, keyboard Back
 chord and Windows PE launch through the menu are owner-confirmed. Current work
 targets Windows USB/OTG input; see [USB_WINDOWS_PROGRESS.md](USB_WINDOWS_PROGRESS.md).
 The additional [software audit](SOFTWARE_AUDIT.md) fixes five failure-path defects
 in v24: 51 host tests, ten compiler configurations and 952 scenarios in an ARM64
-Linux VM pass. Windows USB still has not been tested on the phone.
+Linux VM pass. v24 native WinPE diagnostics ran on the phone, reporting eight
+processors and3042MiB RAM; the normal Windows route bypassed host preparation.
 Before this attended flash, original boot_b and boot_a were independently
 readback-verified in root ADB recovery. The current hardware test uses that
 verified recovery baseline.
@@ -27,6 +28,8 @@ The root `artifacts/boot-laurel_sprout.img` is the earlier v08 Shell test image;
 - [Windows boot progress](WINDOWS_BOOT_PROGRESS.md)
 - [Windows USB experiment](USB_WINDOWS_PROGRESS.md)
 - [Windows driver status](WINDOWS_DRIVER_STATUS.md)
+- [Full Windows media preparation](FULL_WINDOWS_PREPARATION.md)
+- [Related USB implementations](USB_RELATED_PLATFORMS.md)
 - [Additional software/VM audit](SOFTWARE_AUDIT.md)
 - [Graphical menu](GUI_BOOT_PROGRESS.md)
 - [Linux handoff diagnostics](LINUX_BOOT_PROGRESS.md)
@@ -37,7 +40,7 @@ The root `artifacts/boot-laurel_sprout.img` is the earlier v08 Shell test image;
 ./build.sh --incremental
 ./build.sh --incremental --ufs-experiment  # separate, opt-in storage experiment
 ./build.sh --incremental --gui             # menu and physical keys
-./build.sh --incremental --usb-experiment  # untested USB host handoff experiment
+./build.sh --incremental --usb-experiment  # experimental USB diagnostic menu
 ./test.sh                     # host safety tests and structural image checks
 ./collect-logs.sh --serial DEVICE_SERIAL
 ```
@@ -54,5 +57,7 @@ SHA256 verification; the previous working WIM is retained beside it. No native
 Windows OTG, touch, GPU acceleration or installed desktop is claimed.
 
 Latest software-audited USB tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`),
-image under `artifacts/v24-usb-audit/`. Its attended execution result is pending;
-the tested v22/v19 snapshots remain intact.
+image under `artifacts/v24-usb-audit/`. Latest v27 source is `b415f2f`;
+the tested v22/v19 snapshots remain intact. Official full Windows10Pro ARM64
+media is prepared on the PC, with WIM integrity and Microsoft boot-file signature
+checks; it has not been installed on the phone.

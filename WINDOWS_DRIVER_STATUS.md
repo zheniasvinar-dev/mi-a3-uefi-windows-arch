@@ -22,7 +22,7 @@ is not proof of SM6125 compatibility.
 | Audio | Qualcomm DSP/codec graph in board sources; recovery reports no sound cards | Not started | Identify actual codec path, DSP firmware, clocks, topology and native drivers |
 | GPIO / I2C / SPMI | Source/live DT resources identified for keys/touch/PMIC | Investigating; UEFI key implementation is not a Windows bus driver | Implement/verify correct Windows controller interfaces and ACPI resource consumers |
 | SDHCI / removable storage | Mi A3 DT resources identified | Not started for Windows | Verify real controller, clocks/regulators/pins and binding before enabling |
-| SMP / topology | Eight source-derived MADT CPU entries; Linux probe forced oneCPU | Investigating: actual Windows count unmeasured | Run new diagnostic and confirm processor count/stability; add topology tables only from verified hardware |
+| SMP / topology | v24 phone photo: native Windows diagnostic reports8 processors; source-derived MADT entries match | Hardware tested: count8; per-core workload/stability untested | Test controlled per-core workloads and stability before stronger SMP claims |
 
 The recovery touchscreen log reports Linux virtual IRQ232. That value is not
 an ACPI GSIV and must not be copied as one. DT inclusion of Goodix/Synaptics
