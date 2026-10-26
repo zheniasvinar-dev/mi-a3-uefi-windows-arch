@@ -1,5 +1,10 @@
 # Saved result — 2026-10-26
 
+**A new attended hardware test is active.** The owner returned and authorized
+flashing. v24 has been written to boot_b and rebooted; execution/USB observation
+is pending in STATUS.md. The recovery/software checkpoint below preceded this
+flash, and is retained for its verified baseline and deliverables.
+
 **Real Windows ARM64 WinPE boot on Xiaomi Mi A3 through Renegade UEFI is
 confirmed.** v19 reached Microsoft Windows PE 10.0.19041.1 and its graphical CMD.
 v22 adds a hardware-confirmed SimpleInit menu, volume/Power input, Back chord

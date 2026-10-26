@@ -1,14 +1,19 @@
 # Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
 
+**Attended hardware test in progress:** after the owner's return, v24 was written
+to boot_b and reboot requested. Menu/USB/WinPE observation is pending; see
+STATUS.md and `artifacts/v24-usb-audit/hardware-observation.json`. Recovery and
+software-audit state described below preceded this new flash.
+
 The SimpleInit graphical menu, physical volume/Power navigation, keyboard Back
 chord and Windows PE launch through the menu are owner-confirmed. Current work
 targets Windows USB/OTG input; see [USB_WINDOWS_PROGRESS.md](USB_WINDOWS_PROGRESS.md).
 The additional [software audit](SOFTWARE_AUDIT.md) fixes five failure-path defects
 in v24: 51 host tests, ten compiler configurations and 952 scenarios in an ARM64
 Linux VM pass. Windows USB still has not been tested on the phone.
-The phone is in root ADB recovery with original boot_b
-restored and readback-verified. The owner is away; no physical test is pending
-an immediate response.
+Before this attended flash, original boot_b and boot_a were independently
+readback-verified in root ADB recovery. The current hardware test uses that
+verified recovery baseline.
 
 A real experimental port based on `edk2-porting/edk2-msm`. The physical Xiaomi Mi A3 has booted Renegade EFI Shell, Linux ARM64 into diagnostic PID 1, and **Windows PE ARM64 10.0.19041.1 into a graphical command prompt**. The v19 phone photograph confirms the tracked USERSPACE marker and X:\windows\system32 prompt. Full installed Windows desktop and native phone-driver support remain untested.
 
@@ -49,5 +54,5 @@ SHA256 verification; the previous working WIM is retained beside it. No native
 Windows OTG, touch, GPU acceleration or installed desktop is claimed.
 
 Latest software-audited USB tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`),
-image under `artifacts/v24-usb-audit/`. It is also hardware-untested; the tested
-v22/v19 snapshots remain intact.
+image under `artifacts/v24-usb-audit/`. Its attended execution result is pending;
+the tested v22/v19 snapshots remain intact.

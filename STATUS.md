@@ -8,13 +8,18 @@ desktop and native Windows phone peripheral support remain incomplete.
 Current priority is Windows USB/OTG. v24 fixes five failure-path defects found
 after v23 and passes 51 host tests, ten compiler configurations and 952 scenarios
 in an ARM64 Linux VM. USB and normal GUI firmware both build. Its hardware
-execution has **not been attempted**. See SOFTWARE_AUDIT.md. The new
+execution is now **awaiting observation after the attended flash/reboot**. See
+SOFTWARE_AUDIT.md for the preceding host audit. The new
 diagnostic WinPE WIM is installed on ESP with remounted SHA256 readback; the
 previous working WIM is retained. See USB_WINDOWS_PROGRESS.md.
 
-The owner is away. The phone remains in root ADB recovery with original boot_b
-restored and independently readback-verified. boot_a also matches its original
-backup. No GPT, critical bootloader partition or userdata erase was performed.
+The owner returned and explicitly authorized attended hardware tests. v24 has
+now been flashed only to boot_b and reboot requested; execution and USB results
+are awaiting screen observation. Before flashing, recovery readback confirmed
+both original boot partitions and both installed/retained WinPE WIM hashes;
+battery was100%. boot_a remains untouched. No GPT, critical bootloader partition
+or userdata erase was performed. Current evidence is in
+`artifacts/v24-usb-audit/hardware-observation.json` and `logs/v24-hardware-*.json`.
 
 | Component | Status | Evidence / limit |
 | --- | --- | --- |
@@ -42,7 +47,7 @@ backup. No GPT, critical bootloader partition or userdata erase was performed.
 | Android/recovery launch from GUI | Investigating | Existing loader identified; Mi A3 handoff unverified; deferred |
 | Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
 | Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
-| USB host handoff / PMIC guard in UEFI | Builds successfully | v24 actual C/EDK2 ABI tests, ARM64 VM and firmware validation pass; phone execution unattempted |
+| USB host handoff / PMIC guard in UEFI | Builds successfully | v24 actual C/EDK2 ABI tests, ARM64 VM and firmware validation pass; flash/reboot completed; execution observation pending |
 | USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
 | ARM64 WinPE USB inventory app | Builds successfully | Native PE built/import-checked and packed into verified WIM; runtime untested |
 | USB diagnostic WIM deployment | Hardware tested | File-only ESP installation and remounted SHA256; WIM not booted |
@@ -58,7 +63,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-linux-initramfs-working-v16` (`2f88156`) and
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
-Latest audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`), hardware-untested.
+Latest audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`); attended flash/reboot completed, result pending.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,

@@ -1,5 +1,14 @@
 # Windows USB/OTG development checkpoint — 2026-10-26
 
+Attended v24 hardware test has started after the owner's return. Preflight
+verified serial/product/root recovery, active slot b, battery100%, both original
+boot hashes and active/retained WIM hashes. Guarded boot_b flash and reboot
+completed. The owner is checking the root-menu USB test with the actual OTG
+accessory; no USB/Windows execution result is inferred yet. Evidence:
+`logs/v24-hardware-preflight.json`, `logs/v24-hardware-flash.json`,
+`logs/v24-hardware-reboot.txt`, and the v24 hardware-observation record.
+The earlier recovery/software checkpoint below is historical.
+
 Latest continuation: v24 (`670c5cc`) fixes five reproduced failure-path defects,
 adds stricter source/capability checks and passes 51 host tests, ten compiler
 configurations and an ARM64 Linux VM. USB and normal GUI builds pass. See
