@@ -1,5 +1,13 @@
 # Known issues and actual failures
 
+GUI continuation: v20 crashed in SimpleInit `free` called by Lua. v21 fixed
+NULL-pointer arithmetic UB, allocation overflow and realloc copy sizes; the
+owner confirmed the GUI and tools. Virtual-keyboard navigation could trap the
+three-button input; v22 addresses this with Back (both volume buttons) and the
+keyboard CANCEL/READY events. The owner confirmed that fix in hardware. GUI OS
+launches, Android/recovery handoff, reset targets, touch and USB remain separate
+tests. See GUI_BOOT_PROGRESS.md for exact source and artifacts.
+
 1. `fastboot boot` is unsupported by this ABL. Boot_b flashing with full verified backups is the tested alternative.
 2. v01–v07 are diagnostic/failed historical images. Early full-screen artifacts hid the failure; v05 revealed PrePi/MMU progress; v07 captured `ASSERT [DxeCore] Page.c(168): End > Start`.
 3. That assertion was caused by a pool/resource boundary mismatch. The initial 0x10000000 pool included reserved state/vector pages beyond the actual heap descriptor. Correcting the pool end to 0x8FF70000 produced the observed v08 Shell boot. A host regression check now covers this contract.

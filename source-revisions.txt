@@ -1,5 +1,5 @@
  e7aac7fc137e247edad22f7ee53b9a1fba227397 Common/edk2 (e7aac7fc)
  982212662c71b6c734b7578526071d6b78da3bcc Common/edk2-platforms (9822126)
- 29e062805776db5ab7a61d07ef040d43aed71161 GPLDrivers/Library/SimpleInit (29e0628)
+ a22f214b40cbae36425d4dc4c0c08f0a02704c0b GPLDrivers/Library/SimpleInit (heads/port/laurel-sprout-allocator)
  d097b8a8bf3641e5e0c8b36ef1ac9d7cc1a0bd94 Platform/EFI_Binaries (d097b8a)
 -79968774636af5ce259c66928716eacdc9c1b815 tools/Installer

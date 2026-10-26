@@ -1,5 +1,10 @@
 # Final saved result
 
+**Historical v19 checkpoint.** Development resumed on 2026-10-26: v21 now shows
+the graphical SimpleInit menu with owner-confirmed volume/Power navigation and
+tools entry. See GUI_BOOT_PROGRESS.md and STATUS.md for the active state.
+The phone is currently running v22 menu firmware from boot_b, not powered off.
+
 **Real Windows ARM64 boot on Xiaomi Mi A3 through Renegade Project UEFI is confirmed.** v19 reached Microsoft Windows PE 10.0.19041.1, ran the tracked startup script and displayed a graphical CMD prompt on the phone. The proof photograph and machine-readable observation are preserved with the artifact.
 
 - Firmware: `artifacts/v19-windows-trace/boot-laurel_sprout.img` and `SM6125_UEFI.fd`.

@@ -1,5 +1,21 @@
 # Component status
 
+Development resumed on 2026-10-26 for a SimpleInit graphical menu. v20 hit an
+allocator exception; v21 fixes its NULL/size handling and passes 23 host tests,
+firmware build and validation. v21 has been flashed/rebooted on the verified
+Mi A3. The owner confirmed menu display, volume/Power navigation and opening
+Enter Simple Init's tools. OS launch from this GUI is pending; see
+GUI_BOOT_PROGRESS.md. The prior shutdown described below is the v19 checkpoint,
+not the current phone state: boot_b now contains v22 menu firmware.
+
+| New component | Status | Evidence / limit |
+| --- | --- | --- |
+| SimpleInit board menu | Working | v21 owner confirmed display and opening tools |
+| Mi A3 physical key driver | Working | Owner used volume selection and Power to open tools |
+| Keyboard dismissal / Back chord | Working | v22 owner confirmed both-volume Back closes keyboard and restores navigation |
+| Android/recovery launch from GUI | Investigating | Existing SimpleInit loader identified; board handoff unverified |
+| Full recovery backup/restore | Not started | Existing backup tools run on host/recovery |
+
 Windows PE ARM64 kernel and userspace are confirmed on the physical Mi A3 by the v19 photograph. Development stopped at the owner’s request after preserving this working revision and issuing poweroff. `Working` below refers only to the evidenced function and scope.
 
 | Component | Status | Evidence / limit |

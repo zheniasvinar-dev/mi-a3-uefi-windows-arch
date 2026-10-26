@@ -1,5 +1,16 @@
 # Building the Mi A3 port
 
+`./build.sh --incremental --gui` builds the SimpleInit menu and Mi A3 physical
+key experiment into `artifacts/gui/`. It is mutually exclusive with automatic
+Linux and Windows probe modes. See GUI_BOOT_PROGRESS.md for versioned images,
+input sources and actual hardware status.
+
+The GUI allocator fix is preserved in `artifacts/simpleinit-laurel-allocator.bundle`
+as well as the local SimpleInit submodule. Keep that bundle beside the workspace
+when restoring sources: `edk2-msm/scripts/init-sources.sh` imports its exact commit
+before submodule checkout. `LAUREL_SIMPLEINIT_BUNDLE` can select another local
+copy. The fix has not been pushed to upstream GitHub.
+
 Run commands from this workspace root. The build wrapper delegates to Renegade's actual `edk2-msm/build.sh`, target `laurel_sprout`; it does not replace EDK2 with a separate firmware project.
 
 ## Environment used

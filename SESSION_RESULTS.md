@@ -1,5 +1,14 @@
 # Final current state
 
+Development resumed on 2026-10-26. v21's SimpleInit menu, physical volume/Power
+navigation and tools screen were confirmed by the owner. v20's allocator fault
+was symbolicated, reproduced with UBSan, fixed and retested. The owner then
+found a virtual-keyboard navigation trap; v22 adds a volume-only Back chord and
+handles LVGL keyboard dismissal. It built, validated and booted; the owner
+confirmed keyboard dismissal and navigation. WinPE launch from the GUI is the
+current pending test. See GUI_BOOT_PROGRESS.md; the shutdown below
+is the earlier v19 checkpoint.
+
 Windows PE ARM64 kernel and graphical CMD userspace are confirmed by the v19 phone photograph. The working source tag, exact artifacts and scope are recorded in FINAL_RESULT.md and STATUS.md. The owner asked to finish and power off; original boot_b write and Fastboot poweroff both returned OKAY, and USB disappeared. Final boot_b readback/screen-state confirmation was not performed. All original backups remain available. No new development or tests are pending execution.
 
 # Historical first-session save
