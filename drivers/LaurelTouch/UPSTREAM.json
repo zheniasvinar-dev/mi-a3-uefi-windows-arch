@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/WOA-Project/FocalTechTouch",
+  "commit": "5d4605da3d6f8721be4baa0599e6bc8b56b2d300",
+  "license": "MIT",
+  "purpose": "FT3518 adaptation candidate; Qualcomm GENI I2C/GPIO transport unverified",
+  "hardware_tested": false,
+  "windows_sys_build": "NOT_BUILT"
+}

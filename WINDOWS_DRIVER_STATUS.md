@@ -12,7 +12,7 @@ is not proof of SM6125 compatibility.
 | --- | --- | --- | --- |
 | USB host / keyboard / mouse | Live DWC3 at0x04E00000, SPI255/GSIV287; recovery enumerated C0F4:01F5 keyboard | Builds successfully: v23 firmware/ACPI plus diagnostic; Windows operation untested | Test guarded host preparation, PNP0D10 -> USBXHCI binding, IRQ/DMA, HID and key events |
 | USB power / Type-C | PMI632 SID2; OTG0x1140bit0; actual recovery DFP/source/host transition | Implemented experimental pre-boot guard; no native runtime Type-C driver | Confirm VBUS and inherited clocks/PHY; implement cold init and Windows role/power management as needed |
-| Touchscreen | Recovery binds fts_ts, I2C1 address0x38, controller0x04A88000; FT3518 firmware name, IC ID0x5452; resetGPIO87/IRQGPIO88 | Investigating; no native Windows touch driver | Establish Qualcomm I2C/GPIO transports, precise IRQ routing, Focaltech protocol/report format and a suitable miniport; do not assume HID-over-I2C |
+| Touchscreen | Recovery binds fts_ts, I2C1 address0x38, controller0x04A88000; FT3518 firmware name, IC ID0x5452; resetGPIO87/IRQGPIO88 | Implemented packet decoder/KMDF source; full SYS and hardware input untested | Establish Qualcomm I2C/GPIO transports, precise IRQ routing, Focaltech protocol/report format and a suitable miniport; do not assume HID-over-I2C |
 | Physical keys | UEFI driver reads PM6125 PON and GPIO5 through SPMI; GUI tested | UEFI Working; Windows native driver absent | Describe verified PON/GPIO resources and build a Windows input path without reusing firmware polling after ExitBootServices |
 | UFS | HCI0x04804000; UEFI inherited-state reads load WinPE | Investigating: native Windows disk access untested | Verify ACPI binding, clocks/PHY/SMMU and inbox StorUFS support on this host |
 | Display | Inherited Samsung S6E8FCO scanout,720x1560,stride2880,32bpp | Working framebuffer output in WinPE; no native panel/power driver | Verify framebuffer/runtime mapping and add native display/power integration where required |
@@ -34,3 +34,20 @@ Priorities remain USB input first, then native storage and touch/basic power,
 followed by networking/audio/graphics. Installed Windows deployment should wait
 for verified storage and a usable control path. All current WinPE tests boot a
 RAM disk; they do not establish Windows native UFS access or a complete desktop.
+
+## 2026-10-27 input and storage checkpoint
+
+v33 HS-only QSCRATCH switching fixed stuck xHCI reset. UEFI now runs the HC
+and enumerates the composite hub; v34 still fails keyboard child control
+transfers. The current clean WinPE test uses the same clock fix and Windows
+USB drivers, without first starting the native UEFI USB bus.
+
+v32 native UFS ACPI is compiled/host tested only (HCI04804000/3000,
+GSIV388Edge, generic class01/09/01, EBS-gated). No installed Windows write or
+native StorUFS hardware success is claimed. The new WinPE diagnostic is built
+as ARM64 and includes PnP storage status plus read-only disk geometry/first
+sector probes. Its updated WIM is being prepared on the PC, not yet deployed.
+
+FT3518 source and parser tests are in drivers/LaurelTouch. Full KMDF SYS and
+Qualcomm GENI I2C/TLMM GPIO dependencies remain unresolved. No GPU, Wi-Fi,
+audio or battery driver is claimed by this source adaptation.

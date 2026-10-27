@@ -1,26 +1,53 @@
-# Component status — 2026-10-26
+# Component status — 2026-10-27
 
-## v28 power confirmed; v30 live-menu USB input test active
+## Full Windows installation in progress
 
-v28 physically confirmed board host preparation Success and a powered hub.
-Photo shows DWC3 ID0x5533330A, xHCI cap0x01100020/parameters0x02000340,
-PHY AHB enabled. The master clock was already ready in that run; root force-
-enable was not needed. VBUS voltage remains unmeasured.
+The owner explicitly requested full Windows installation. The original win
+volume backup is now complete and its entire SHA256 matches the original
+source snapshot 0ba60af50a7c555118980d34902cede08b96466fccec800cf45f498ae2b0374e.
+The guarded installer completed all 76 Fastboot chunks of the Windows 10 Pro
+ARM64 NTFS image into win only. GPT, userdata and boot_a are preserved.
+Full readback and first installed-OS boot are still pending; no desktop claim.
+Live evidence: logs/full-windows-install-journal.json and
+logs/full-windows-install.txt. v36 firmware is built and structurally validated,
+with native UFS ACPI and corrected USB GSIV287 Edge. It is not yet flashed.
 
-v29 added standard EDK2 XhciDxe/UsbKbDxe and guarded non-coherent registration.
-The owner observed a transition into Windows instead of returning to the menu,
-then reported no usable Windows output/input. Native controller binding and
-keyboard input were not confirmed. Code inspection reproduced the control-flow
-problem: ordinary boot entries destroy LVGL before invoking the board action,
-then attempt to redraw without recreating LVGL. Keyboard installation could
-also notify a stale GUI input pointer during that interval.
+v34 WinPE physically started USBXHCI, USBHUB3 root hub and1a86:809d hub with
+problem0; no HID nodes/key presses. That test used the old Level interrupt.
+The Edge correction has not yet been hardware tested in Windows.
 
-v30 sourceaef440d / SimpleInit5e7e2a66 runs flagged USB actions inside the live
-GUI and closes keyboard protocol notifications on GUI teardown. All57 tests
-pass, including GCC/Clang sanitizers, ARM64 execution, cached-protocol lifetime
-and local-action routing. Firmware/image/ACPI checks pass. It is flashed only
-to boot_b and rebooted; actual menu keyboard input is awaiting observation.
-No successful host-prepared Windows USB boot or installed desktop is claimed.
+## Current checkpoint — 2026-10-27
+
+v31 (`a3ff72c`) reproduced the USB failure on real hardware: HC Halt,
+USBCMD=2 (HCRST), USBSTS=0x11, port1 connected, no USB I/O handles. v33
+(`e21a926`) implemented the Mi A3 downstream kernel's HS-only QSCRATCH sequence.
+The physical HC now reports Operational, USBCMD=1 and two USB I/O interfaces:
+1a86:809d hub and 1a86:5394 vendor interface. The owner reports that the hub
+includes Ethernet and only a keyboard is externally attached. USB keyboard
+protocol count remains0. Bulk BABBLE/transaction errors and endpoint context
+errors occurred; their exact cause remains under investigation.
+
+v34 (`36e192d`) removes UEFI mass-storage probing from the USB input experiment
+and adds endpoint descriptors plus Volume Up diagnostic refresh. It builds,
+passes63 host tests and is flashed only to boot_b, physically enumerates the hub, vendor interface and a mass-storage interface
+1a86:8084, but no keyboard. USB child control STALLs remain. The current test
+boots Windows PE through its USB-host route without first binding native UEFI
+USB.
+Original boot_a/boot_b were independently hash-verified before this session.
+
+Native storage experiment v32 (`839fb84`) builds and passes simulated handoff
+and AML resource tests. It exposes the actual UFS aperture0x04804000/0x3000,
+GSIV388 (Edge), generic UFS class01/09/01, gated by an EBS NVS word. Windows
+StorUFS binding and DMA are **not hardware tested**; this is disabled in v34.
+
+The original win backup is complete and verified against its original whole-
+volume SHA256. The full Windows volume transfer has completed; recovery ADB
+authorization, complete readback and ESP activation remain pending. The BCD
+and matching Microsoft EFI files are staged on the PC.
+
+FT3518 report decoding and KMDF-source integration are implemented. GCC/Clang
+sanitizers, ARM64 QEMU and a Windows ARM64 COFF parser build pass. The full KMDF
+SYS, GENI I2C/GPIO transports and actual touch input remain unbuilt/untested.
 
 Historical version notes below retain their earlier observation states.
 
@@ -29,14 +56,14 @@ have run on this Mi A3. The owner also confirmed the SimpleInit menu, physical
 keys, keyboard Back chord and WinPE launch through the GUI. Installed Windows
 desktop and native Windows phone peripheral support remain incomplete.
 
-Current priority is keyboard operation in the UEFI menu, followed by Windows.
-Physical USB power and full board preparation are confirmed in v28. Native USB
-keyboard integration is implemented and built in v29, with physical input still
-unverified. The test phone currently runs v30.
+Current priority is the owner's requested installed Windows boot. Physical USB
+power and board preparation are confirmed. Native UEFI USB can enumerate the
+hub but cannot yet use the keyboard. The current phone boot_b is the verified
+original recovery image; combined native-UFS/USB firmware v36 is ready.
 
 The official full Windows10Pro ARM64 image is downloaded, exported, resource-
 verified and its boot manager/loader/kernel signatures checked on the PC.
-Deployment has not started; native Windows UFS is still unverified. See
+The win volume has been transferred; native Windows UFS is still unverified. See
 FULL_WINDOWS_PREPARATION.md and USB_RELATED_PLATFORMS.md.
 
 Before attended testing, recovery readback confirmed both original boot hashes
@@ -73,17 +100,17 @@ SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 | Full recovery backup/restore UI | Not started | Current verified backup tools run on host/recovery |
 | Recovery USB host / keyboard enumeration | Hardware tested | DFP/source/host and C0F4:01F5 HID binding logged; disconnects/error -71 also present |
 | USB host handoff / PMIC guard in UEFI | Hardware tested | v28 final preparation Success; actual hub indicator powered; voltage unmeasured |
-| Native UEFI xHCI / USB keyboard | Builds successfully | v29 standard EDK2 binding and hotplug lifetime checks implemented; physical observation pending |
-| USB xHCI ACPI node | Builds successfully | v23 validated PNP0D10/MMIO/IRQ/NVS gate; Windows binding untested |
+| Native UEFI xHCI / USB keyboard | Hardware tested | v33/v34 HC Operational and hub enumeration; keyboard count 0; child control STALLs |
+| USB xHCI ACPI node | Hardware tested | v34 Windows started USBXHCI; v36 corrects the IRQ to observed Edge, not yet tested |
 | ARM64 WinPE USB inventory app | Working | v24 photo confirms six inventory samples and Wpeinit exit0 on physical phone |
 | USB diagnostic WIM deployment | Working | File-only installation verified; v24 photo confirms boot into diagnostic userspace |
-| Native Windows USB/OTG keyboard/mouse | Investigating | No usable OTG or hub indicator; normal v24 WinPE inventory reports zero USB/HID; successful host-prepared Windows boot not demonstrated |
-| Windows touchscreen | Investigating | Actual Focaltech fts_ts at I2C1/0x38 identified; no Windows driver |
+| Native Windows USB/OTG keyboard/mouse | Investigating | v34 host-prepared WinPE starts USBXHCI/root hub/hub, but has HID count 0 and no key presses |
+| Windows touchscreen | Implemented | FT3518 packet decoder and KMDF source adaptation; parser tested; full SYS/bus support/hardware input untested |
 | Native Windows GPU/power/battery/audio/Wi-Fi | Not started | No compatible complete SM6125 driver set established |
 | Windows CPU enumeration | Hardware tested | Native diagnostic on phone reports8 processors; per-core load/stability untested |
 | Windows stability duration | Investigating | No timed soak test |
-| Installed Windows desktop | Not started | No Explorer desktop demonstrated |
-| Full Windows ARM64 media preparation | Implemented | Official19045.3803 Pro WIM, integrity and three boot-file signatures verified; not deployed |
+| Installed Windows desktop | Investigating | Full NTFS volume transferred; readback, ESP activation and first boot pending |
+| Full Windows ARM64 media preparation | Implemented | Official 19045.3803 Pro WIM, NTFS, sparse and matching EFI/BCD prepared; win transfer completed |
 | Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs and opt-in legacy SMCCC workaround |
 
 Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
@@ -91,7 +118,8 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
-Latest source: v30 `aef440d`, SimpleInit `5e7e2a66`; physical input observation pending.
+Latest built firmware source: v36 `fbe59b8`; deployment tools `4b0365d`;
+SimpleInit `5e7e2a66`. USB keyboard operation is still unconfirmed.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
 `artifacts/v22-simpleinit-back/hardware-observation.json`,

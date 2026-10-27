@@ -1,5 +1,15 @@
 # Windows ARM64 boot progress
 
+## 2026-10-27 full Windows deployment
+
+The owner requested full Windows10Pro ARM64 installation. A verified original
+win snapshot is retained (full SHA256 matches0ba60af5...374e). The24GiB+4KiB
+Windows NTFS image has completed guarded Fastboot sparse transfer into win
+only (all 76 chunks acknowledged). Full readback, boot-file activation and native OS boot
+remain pending. v36 firmware is ready with native UFS ACPI and USB Edge IRQ.
+No installed Windows desktop is claimed. See logs/full-windows-install-journal.json.
+
+
 **Windows PE ARM64 10.0.19041.1 kernel and graphical CMD userspace have booted
 on the physical Mi A3.** v19 is photo-confirmed; the owner also confirmed WinPE
 launch from v22's graphical menu. USB/OTG input and native phone drivers are the

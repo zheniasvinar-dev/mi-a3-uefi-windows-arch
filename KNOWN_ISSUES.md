@@ -1,5 +1,15 @@
 # Known issues and actual failures
 
+## Current full Windows experiment
+
+- Full Windows volume transfer completed; complete readback is pending. Fastboot OKAY does not establish data integrity or boot success.
+- Native UFS ACPI v36 is build/host-tested; actual Windows StorUFS binding remains unproven.
+- USB HC reset is fixed, but UEFI keyboard control transfers still fail through this hub.
+- v34 Windows started USBXHCI/root hub/hub without a HID node. That test used Level IRQ; v36 uses recovery-verified Edge.
+- The hub exposes vendor Ethernet and mass-storage interfaces even with only a keyboard attached.
+- FT3518 decoder source/tests exist; full Windows KMDF driver and GENI/GPIO transports are not built.
+
+
 ## v29 GUI action / v30 correction
 
 v29's USB menu action ran after normal boot handling destroyed LVGL. The owner

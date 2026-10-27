@@ -1,9 +1,9 @@
 # Full Windows preparation — 2026-10-26
 
-Status: **Implemented / host verified; phone deployment Not started**.
+Status: **Full Windows win-volume transfer complete; readback/boot pending**.
 Windows PE userspace already runs on this physical phone. Installed Windows and
 Explorer desktop have not been demonstrated. Current hardware work prioritizes
-USB power and keyboard operation in the UEFI menu.
+the first installed Windows boot, with native UFS and corrected USB interrupts.
 
 ## Prepared media
 
@@ -48,34 +48,82 @@ python3 edk2-msm/scripts/prepare-full-windows.py \
   --output artifacts/windows-full-new
 ```
 
-## Remaining deployment requirements
+## Host NTFS volume and EFI staging
 
-The existing phone already has an ESP and a partition named `win`.
-Fastboot reported `win` size0x600001000 (24GiB +4KiB). Its previous contents,
-sector size, filesystem health and recoverable backup remain to be checked
-read-only in recovery. Existing Android/userdata and GPT have been preserved.
-The prepared WIM is about4GiB compressed; logical uncompressed image size is
-15,697,592,224 bytes. Available runtime/update space still needs evaluation. The WIM alone is below
-the FAT32 single-file limit, but it cannot coexist with the current WinPE files
-on the existing roughly4GiB ESP. Deployment needs separate staging or host-side
-application after storage identity and backup checks; do not overwrite WinPE
-to make room.
+`prepare-windows-volume.py` applied image1 to a newly created host regular file
+through a verified loop device, using 4096-byte NTFS sectors/clusters and the
+actual existing win geometry. Windows ACLs/hardlinks were preserved with
+wimlib strict ACL checks. Applied bootmgfw.efi, winload.efi and ntoskrnl.exe
+match the verified WIM hashes. No phone block write was performed.
 
-UEFI UFS reads and Windows RAM-disk boot are proven. **Native Windows UFS is
-unverified**, and the current minimal DSDT does not expose a tested UFS device.
-The ARM64 inbox `storufs.inf` matches generic ACPI class `CC_010901`; its
-Qualcomm QCOM24A5 match explicitly describes8996 and is not evidence of6125
-support. Actual Mi A3 UFS MMIO is0x04804000/0x3000, DT SPI164; IRQ trigger,
-PHY/clocks, DMA/SMMU and Windows binding must be resolved before installed-OS
-boot can be claimed. Reference: extracted official INF at
-`sources/winpe-official/native-driver-reference/storufs-readable.txt`.
+- Raw image: `artifacts/windows-full-volume/windows-ntfs.img`,25,769,807,872bytes.
+- Raw SHA256: `4e1cd3913f6b7c310f8ea6f372e6bbe2afbf939070ff65615cd666f311c85b89`.
+- Sparse image: `windows-ntfs.explicit-zero.sparse.img`,9,791,782,908bytes.
+- Sparse SHA256: `943155d4a94a1de79b10d9f5af671b7d7293edd8d593938b20e881f1c2ba08a4`.
+- Sparse parser verified the complete expanded SHA256 and chunk bounds. All
+  ranges are RAW or FILL; no DONT_CARE range is relied on for zeroing.
+- A separate simg2img roundtrip was interrupted before its hash completed;
+  that additional independent check is not reported as PASS.
 
-Deployment must preserve the currently working WinPE boot path and ESP backup,
-inspect/backup the target `win` contents, and establish a usable native storage
-path. Applying a WIM alone does not complete installation: the boot files/BCD
-must identify the applied Windows volume. No format, WIM apply, BCDBoot write,
-partition change or installed Windows launch has been performed in this phase.
+The actual phone uses4Kn UFS. Its win partition is sda17, firstLBA7161850,
+GUID6326bfc3-950d-43cc-8aa5-7d50fe4de05f, under diskGUID
+00a8f150-8c8a-821e-6f6a-27dc41ae86ce. Primary GPT/header/entry CRCs were checked
+and raw GPT captured read-only. GPT and userdata remain unchanged.
 
-Primary references: [Microsoft servicing family](https://support.microsoft.com/en-us/servicing/os/windows-10/2022/06/kb5015684-featured-update-to-windows-10-version-22h2-by-using-an-enablement-package),
+`prepare-full-windows-bcd.py` creates a GPT-bound native OS entry while
+preserving the original WinPE object unchanged. A separate parser validated
+the qualified-device wire blob. Boot Manager validation is still untested.
+`prepare-full-windows-boot.py` stages matching EFI files/fonts/resources and
+fallback BOOTAA64.EFI in `artifacts/windows-full-esp/esp-files`. This directory
+is a host staging tree, not an ESP deployment. Existing WinPE is not deleted.
+The staged BCD defaults to full Windows and retains WinPE in its10-second menu.
+
+## Original win backup
+
+The first full source SHA256 was captured before any Windows writes:
+`0ba60af50a7c555118980d34902cede08b96466fccec800cf45f498ae2b0374e`.
+The owner-requested shutdown interrupted its gzip stream. It is explicitly
+marked unusable for restoration. `recover-partial-win-backup.py` recovered a
+22,682,796,032-byte raw prefix; `complete-win-backup.py` read the remaining
+3,087,011,840 bytes in recovery. The complete raw backup now matches the
+original source SHA256 and is VERIFIED in
+`backups/win-before-full-windows-resumed/manifest.json`. The original incomplete
+gzip archive remains preserved and is not itself a usable restore image.
+
+## Native Windows storage requirement
+
+UEFI inherited UFS reads and WinPE RAM-disk boot are proven. Native Windows UFS
+is not yet proven. v32 adds a separate opt-in ACPI experiment, disabled in the
+v34 USB test. It uses HCI0x04804000/0x3000 and **SPI356 (0x164), GSIV388**;
+recovery independently reports Edge at hwirq388. The earlier text 'SPI164'
+was a hexadecimal/decimal transcription error and must not be used.
+
+The experiment uses standard property-device IDPRP0001 with compatible
+qcom,ufshc and generic class01/09/01. The inbox ARM64 storufs.inf has a generic
+ACPI\CC_010901 match. Actual Windows binding is untested. It deliberately
+avoids Qualcomm's8996-specific QCOM24A5 INF settings. PNP0D40 is SDHCI, not UFS.
+EBS publication confirms inherited HCE/device-presence bits; it does not prove
+Windows DMA, clocks/PHY cold initialization or SMMU compatibility.
+
+The full applied image's SYSTEM hive already has storufs Start=0. No registry
+hack or unrelated SoC driver pack was injected. Installing a complete OS still
+requires native storage and boot verification; no Explorer desktop is claimed.
+
+Primary references: [StorUFS](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/storufs-feature-support),
 [BCDBoot](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di?view=windows-11),
-[ARM64 ISO driver requirements](https://learn.microsoft.com/en-us/windows/arm/iso).
+[ARM64 driver requirements](https://learn.microsoft.com/en-us/windows/arm/iso).
+
+## Attended installation started 2026-10-27
+
+Original win backup is now VERIFIED at
+backups/win-before-full-windows-resumed/manifest.json. The complete raw image
+matches the independently recorded original source SHA256. The prior incomplete
+gzip archive remains preserved. deploy-full-windows.py rehashed the complete
+backup and new sparse image, revalidated recovery identity/GPT/partition bounds,
+and completed all 76 Fastboot win-only chunks in 1226.143 seconds. No erase,
+GPT write, resize or userdata
+change command is used. Successful transfer alone will not mark installation
+verified: full recovery readback must match4e1cd391...c85b89 before boot files
+are installed. The new ESP installer stages/hashes files, keeps original boot
+files and the working WinPE WIM, and activates BCD last. It passed simulated
+corruption, lost mount acknowledgement and interrupted activation tests.

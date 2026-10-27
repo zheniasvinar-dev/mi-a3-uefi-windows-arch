@@ -182,3 +182,24 @@ repeated disconnects and error-71. There was no Windows USB voltage measurement
 or successful Windows keyboard event. Cold clock/PHY setup, secure SMMU state
 and native Windows Type-C/PMIC power management remain UNKNOWN/unimplemented.
 See USB_WINDOWS_PROGRESS.md for implementation and acceptance criteria.
+
+## 2026-10-27 verified interrupt and USB clock corrections
+
+Live DT UFS interrupts are `<0 0x164 0>`: SPI356decimal, GSIV388. Recovery
+independently reports hwirq388 Edge for4804000.ufshc. Linux virtual IRQ13 is
+not its ACPI interrupt. The prior 'SPI164' transcription was incorrect.
+
+For USB maximum-speed=high-speed, exact downstream dwc3-msm.c POST_RESET code
+sets QSCRATCH_GENERAL_CFG (0x04EF8808) PIPE_UTMI_CLK_DIS bit8, delays2-5us,
+sets PIPE_UTMI_CLK_SEL bit0 and PIPE3_PHYSTATUS_SW bit3, delays2-5us, then
+clears bit8. v33 implements this sequence with readback and owned-bit rollback.
+Hardware changed from stuck HCRST (v31) to running HC and hub enumeration
+(v33). Keyboard operation remains unconfirmed; this does not prove a complete
+cold initialization path or Windows USB support.
+
+Recovery independently reports `GICv3 287 Edge dwc3`, with1122 interrupts in
+logs/full-windows-recovery-interrupts.txt. The original experimental USB ACPI
+node incorrectly used Level. The next native USB/storage build changes this
+to Edge/ActiveHigh/Shared, matching the working recovery configuration. This
+correction is separate from UEFI polling transfers, which do not prove Windows
+interrupt delivery.

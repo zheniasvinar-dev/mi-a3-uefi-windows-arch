@@ -1,11 +1,18 @@
 # Renegade Project UEFI — Xiaomi Mi A3 (laurel_sprout / SM6125)
 
-**USB power confirmed in v28:** the hub indicator lights and host preparation succeeds. v30 fixes the native USB action to stay inside the live menu, passes57 tests and is flashed to boot_b; physical input observation pending. See STATUS.md.
+**2026-10-27, full Windows installation:** the original win backup is complete
+and verified. All 76 Fastboot chunks of the Windows 10 Pro ARM64 NTFS volume
+have been transferred into the existing win partition. Full device readback,
+ESP boot-file activation and the first installed-system boot remain pending.
+Original boot_a is untouched; original boot_b is installed for recovery.
+See [STATUS.md](STATUS.md).
 
-**Attended USB test:** v26 successfully switched PMI632 from sink-only to DRP,
-but host preparation stopped at an overly generic attachment guard. v27 uses
-the Mi A3 driver's actual state register and is flashed to boot_b; observation
-pending. USB power/input remain unresolved. See [STATUS.md](STATUS.md).
+Matching Microsoft EFI boot files and a dual-entry BCD retaining WinPE are
+staged on the PC. Firmware v36 combines opt-in native UFS ACPI with the
+recovery-verified USB Edge interrupt; it builds and passes host checks but has
+not yet been hardware tested. v33 fixed the physical USB HC reset and v34
+Windows PE starts USBXHCI, the root hub and the external hub. Keyboard input
+still fails. See [FULL_WINDOWS_PREPARATION.md](FULL_WINDOWS_PREPARATION.md).
 
 The SimpleInit graphical menu, physical volume/Power navigation, keyboard Back
 chord and Windows PE launch through the menu are owner-confirmed. Current work
@@ -59,7 +66,7 @@ SHA256 verification; the previous working WIM is retained beside it. No native
 Windows OTG, touch, GPU acceleration or installed desktop is claimed.
 
 Latest software-audited USB tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`),
-image under `artifacts/v24-usb-audit/`. Latest v27 source is `b415f2f`;
-the tested v22/v19 snapshots remain intact. Official full Windows10Pro ARM64
-media is prepared on the PC, with WIM integrity and Microsoft boot-file signature
-checks; it has not been installed on the phone.
+image under `artifacts/v24-usb-audit/`. Latest built firmware v36 is `fbe59b8`;
+deployment tools are `4b0365d`. The tested v22/v19 snapshots remain intact.
+Official full Windows 10 Pro ARM64 media has WIM integrity and Microsoft
+boot-file signature checks; its phone volume transfer awaits full readback.

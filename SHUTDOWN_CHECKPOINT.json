@@ -1,0 +1,18 @@
+{
+  "time_utc": "2026-10-26T22:52:36.609422+00:00",
+  "reason": "Owner requested PC shutdown after Codex autostart setup",
+  "phone_new_writes": false,
+  "firmware_v31": "Built and structurally validated; NOT flashed",
+  "native_ufs_changes": "WIP, not built or hardware tested",
+  "touch": "Portable parser tests passed GCC/Clang sanitizers and ARM64 QEMU; Windows ARM64 COFF parser object built; KMDF SYS NOT built",
+  "full_windows": "Host NTFS image and BCD prepared; NOT written to phone",
+  "backup": "Check backups/win-before-full-windows/manifest.json; unfinished backups must not be used to authorize deployment",
+  "codex_autostart_unit": "/etc/systemd/system/codex-remote-control.service",
+  "codex_service_verification": {
+    "enabled": true,
+    "Result": "success",
+    "ExecMainStatus": 0
+  },
+  "artifacts/windows-full-esp/manifest.json": "HOST_BOOT_FILES_VERIFIED",
+  "artifacts/windows-full-volume/windows-ntfs.explicit-zero.sparse.manifest.json": "EXPANDED_HASH_VERIFIED"
+}

@@ -73,3 +73,13 @@ The stable server used for the USB phase was started with `ADB_LIBUSB=1 adb
 start-server` after a phone recovery reboot. Earlier offline/Protocol error
 failures were intermittent; the backend is not proven to be the sole cause.
 Do not reset unrelated host USB devices when troubleshooting this phone.
+
+## GPT capture boundary correction
+
+The acquisition file sda-gpt-primary-before-full-windows.bin contains34physical
+4096-byte sectors. This phone's GPT has32entries atLBA2 and first usableLBA6,
+so the acquisition also includes ssd and the beginning of persist. Never replay
+that entire34-sector file as a GPT restore. The guard now validates header and
+entry-array CRCs and compares only protective MBR/header/entry metadata. Recovery
+mount-time changes in persist are not partition-layout changes. No GPT restore
+or raw persist write has been performed.
