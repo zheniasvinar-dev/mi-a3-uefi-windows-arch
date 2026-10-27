@@ -5,14 +5,17 @@ and verified. All 76 Fastboot chunks of the Windows 10 Pro ARM64 NTFS volume
 have been transferred into the existing win partition. Complete device SHA256
 matches the prepared image; matching EFI files/native BCD are installed and
 remount-verified. Firmware v36 is flashed to boot_b and the phone rebooted for
-its first installed-system attempt. A native Windows boot is not yet confirmed.
+its first installed-system attempt. The owner's photo confirms kernel execution
+followed by INACCESSIBLE_BOOT_DEVICE (0x7B); the desktop has not started. A v37
+WinPE storage diagnostic is now the temporary BCD default, preserving the full
+Windows entry and prior WinPE WIM.
 Original boot_a is untouched; both original boot images remain backed up.
 See [STATUS.md](STATUS.md).
 
 Matching Microsoft EFI boot files and a dual-entry BCD retaining WinPE are
 installed on ESP. Firmware v36 combines opt-in native UFS ACPI with the
-recovery-verified USB Edge interrupt; the owner's first-boot observation is
-pending. v33 fixed the physical USB HC reset and v34
+recovery-verified USB Edge interrupt; installed Windows reaches 0x7B. Its native
+UFS binding/init is now being diagnosed from RAM-booted WinPE. v33 fixed the physical USB HC reset and v34
 Windows PE starts USBXHCI, the root hub and the external hub. Keyboard input
 still fails. See [FULL_WINDOWS_PREPARATION.md](FULL_WINDOWS_PREPARATION.md).
 
@@ -69,7 +72,8 @@ Windows OTG, touch, GPU acceleration or installed desktop is claimed.
 
 Latest software-audited USB tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`),
 image under `artifacts/v24-usb-audit/`. Latest built firmware v36 is `fbe59b8`;
-deployment/readback tools are `a034a48`. The tested v22/v19 snapshots remain intact.
+diagnostics/deployment tools are `ecab718`. The tested v22/v19 snapshots remain intact.
 Official full Windows 10 Pro ARM64 media has WIM integrity and Microsoft
 boot-file signature checks; its complete installed-volume SHA256 matches and
-ESP boot files passed remounted readback. The first native boot remains unproven.
+ESP boot files passed remounted readback. The installed kernel reaches 0x7B;
+native storage and a complete boot remain unproven.

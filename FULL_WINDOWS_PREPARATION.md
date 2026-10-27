@@ -1,6 +1,6 @@
 # Full Windows preparation — 2026-10-26
 
-Status: **Full Windows volume and EFI/BCD installation verified; first boot pending**.
+Status: **Full Windows volume/EFI/BCD verified; installed kernel stops at 0x7B**.
 Windows PE userspace already runs on this physical phone. Installed Windows and
 Explorer desktop have not been demonstrated. Current hardware work prioritizes
 the first installed Windows boot, with native UFS and corrected USB interrupts.
@@ -151,3 +151,27 @@ Evidence: `logs/full-windows-installed-readback.txt`,
 `logs/full-windows-boot-files-install.txt`,
 `backups/esp-installed-full-windows/manifest.json`,
 `logs/v36-hardware-flash.json` and `logs/full-windows-install-journal.json`.
+
+## First boot and storage diagnosis
+
+The owner supplied a photograph of the installed Windows kernel's
+INACCESSIBLE_BOOT_DEVICE stop screen. This establishes execution beyond
+Boot Manager/winload, but not native UFS disk access or a desktop. The native
+SYSTEM hive already has storufs Start0, no StartOverride, and an ACPI class
+CC_010901 driver-database association; those host facts do not prove runtime
+binding. The actual controller/node status is the next required evidence.
+
+v37 updates only the WinPE diagnostic executable/startup in the existing
+verified ARM64 WIM. It enumerates PnP service/problem status, bounded actual
+hardware/compatible IDs and read-only PhysicalDrive geometry/first sectors.
+The WIM passed integrity and remounted phone SHA256 verification; the previous
+working WIM is retained as sources/boot.wim.pre-v37-storage-diag.
+
+select-windows-boot.py changes only the Boot Manager default element; host
+roundtrip checks preserve all other hive values. Its phone transaction checks
+root recovery, original boot_b, GPT/ESP geometry, current source hash, RAM and
+staged hashes, retained BCD and remounted readback. The native BCD is retained
+as EFI/Microsoft/Boot/BCD.pre-v37-storage; both OS entries remain. The current
+temporary default is WinPE. Firmware is still the exact v36 image, so this
+test changes the booted OS image while retaining the same UFS ACPI/handoff.
+The installed Windows volume has not been rewritten during diagnosis.

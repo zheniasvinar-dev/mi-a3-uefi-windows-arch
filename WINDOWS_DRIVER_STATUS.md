@@ -31,8 +31,9 @@ device sysfs did. Evidence: `logs/windows-touch-identification.txt`,
 `logs/windows-device-inventory-recovery.txt`, `logs/windows-touch-battery-inventory.txt`.
 
 The owner requested full installed Windows before further USB-only testing.
-The volume and EFI/BCD installation are now readback-verified and v36 is flashed
-for its first boot. Native storage and input remain unproven. Earlier WinPE
+The volume and EFI/BCD installation are now readback-verified; v36 boots its
+installed kernel into INACCESSIBLE_BOOT_DEVICE (0x7B). v37 WinPE is temporarily
+selected to diagnose UFS PnP binding and physical disks. Native storage and input remain unproven. Earlier WinPE
 tests boot a RAM disk and do not establish native UFS access or a complete desktop.
 
 ## 2026-10-27 input and storage checkpoint

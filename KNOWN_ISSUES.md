@@ -2,7 +2,8 @@
 
 ## Current full Windows experiment
 
-- Full Windows volume/ESP installation passed complete readback. The first native boot is awaiting observation; no desktop claim.
+- Full Windows volume/ESP installation passed complete readback, but its kernel stops at INACCESSIBLE_BOOT_DEVICE (0x7B). Runtime UFS binding/init/DMA/filesystem access needs diagnosis; no desktop claim.
+- v37 WinPE diagnostic is the temporary BCD default; the full Windows entry, native BCD copy and prior working WinPE WIM remain preserved.
 - Native UFS ACPI v36 is build/host-tested; actual Windows StorUFS binding remains unproven.
 - USB HC reset is fixed, but UEFI keyboard control transfers still fail through this hub.
 - v34 Windows started USBXHCI/root hub/hub without a HID node. That test used Level IRQ; v36 uses recovery-verified Edge.

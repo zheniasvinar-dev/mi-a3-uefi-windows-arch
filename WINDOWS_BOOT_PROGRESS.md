@@ -8,7 +8,9 @@ Windows NTFS image has completed guarded Fastboot sparse transfer into win
 only (all 76 chunks acknowledged). Complete installed-volume SHA256 matches,
 and matching EFI/BCD files passed remounted readback while preserving WinPE.
 v36 with native UFS ACPI and USB Edge IRQ is flashed to boot_b and rebooted.
-The first native OS boot observation remains pending.
+The owner's photograph confirms the installed kernel starts and stops at
+INACCESSIBLE_BOOT_DEVICE (0x7B). v37 WinPE storage diagnosis is now selected
+temporarily in BCD, with the installed Windows entry preserved.
 No installed Windows desktop is claimed. See logs/full-windows-install-journal.json.
 
 

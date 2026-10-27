@@ -1,6 +1,16 @@
 # Component status — 2026-10-27
 
-## Full Windows installed; first native boot pending
+## Full Windows installed; native boot reaches INACCESSIBLE_BOOT_DEVICE
+
+The owner's photo confirms that the installed Windows kernel runs and then
+stops with INACCESSIBLE_BOOT_DEVICE (0x7B). Native storage access is not working;
+the photo does not distinguish controller enumeration, driver initialization,
+DMA or filesystem access. Firmware remains v36. A v37 WinPE diagnostic update
+is installed and remount-verified, and BCD temporarily defaults to WinPE while
+preserving both entries. Its final screen reports UFS PnP status, actual hardware/
+compatible IDs and read-only PhysicalDrive probes. Awaiting the owner's photo.
+Evidence: logs/photos/v36-full-windows-inaccessible-boot-device.jpg,
+logs/v37-winpe-storage-update.json and logs/v37-bcd-selection.json.
 
 The owner explicitly requested full Windows installation. The original win
 volume backup is now complete and its entire SHA256 matches the original
@@ -11,7 +21,7 @@ The entire 25,769,807,872-byte device readback matches the prepared NTFS image
 SHA256 4e1cd3913f6b7c310f8ea6f372e6bbe2afbf939070ff65615cd666f311c85b89.
 Matching Microsoft EFI files and the native/full-Windows BCD are installed and
 verified after remount. The old boot files and working WinPE WIM are retained.
-The first installed-OS boot is awaiting the owner's observation; no desktop claim.
+The first installed-OS boot reached the kernel and failed with 0x7B; no desktop claim.
 Live evidence: logs/full-windows-install-journal.json and
 logs/full-windows-install.txt. v36 firmware is built and structurally validated,
 with native UFS ACPI and corrected USB GSIV287 Edge. It has been flashed to
@@ -64,7 +74,8 @@ desktop and native Windows phone peripheral support remain incomplete.
 Current priority is the owner's requested installed Windows boot. Physical USB
 power and board preparation are confirmed. Native UEFI USB can enumerate the
 hub but cannot yet use the keyboard. The current phone boot_b is combined
-native-UFS/USB firmware v36; its first boot observation is pending.
+native-UFS/USB firmware v36; its full Windows boot reached 0x7B. The current
+attempt uses its same ACPI/handoff with the diagnostic WinPE RAM disk.
 
 The official full Windows10Pro ARM64 image is downloaded, exported, resource-
 verified and its boot manager/loader/kernel signatures checked on the PC.
@@ -91,7 +102,7 @@ SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 | Core ACPI tables | Hardware tested | CPU/GIC/timer description supports Linux and WinPE; peripheral namespace incomplete |
 | UFS/GPT/FAT/ESP reads through UEFI | Working | Boot Manager and WinPE loaded from ESP using inherited ABL controller state |
 | UFS PHY/clock cold initialization | Not started | Existing bootloader state inherited |
-| Native Windows UFS | Investigating | Inbox ARM64 storufs.sys identified; native disk access untested |
+| Native Windows UFS | Investigating | Installed Windows reaches 0x7B; v37 WinPE PnP/physical-disk diagnosis pending |
 | EFI volatile variables | Hardware tested | Before-exit roundtrip PASS; Windows runtime calls and persistent storage unverified |
 | ExitBootServices into Windows | Working | Windows kernel and CMD execution establish completion |
 | Windows Boot Manager / winload.efi | Working | Standard verified Microsoft ARM64 WinPE chain booted |
@@ -114,8 +125,8 @@ SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 | Native Windows GPU/power/battery/audio/Wi-Fi | Not started | No compatible complete SM6125 driver set established |
 | Windows CPU enumeration | Hardware tested | Native diagnostic on phone reports8 processors; per-core load/stability untested |
 | Windows stability duration | Investigating | No timed soak test |
-| Installed Windows desktop | Investigating | Full NTFS/ESP installation verified; first native boot observation pending |
-| Full Windows ARM64 installation | Implemented | Official 19045.3803 Pro NTFS volume and matching EFI/BCD installed with complete readback; no native OS boot proof yet |
+| Installed Windows desktop | Investigating | Installed kernel starts, then 0x7B; no desktop |
+| Full Windows ARM64 installation | Implemented | Official 19045.3803 Pro NTFS/EFI/BCD installed with complete readback; kernel runs but boot storage is inaccessible |
 | Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs and opt-in legacy SMCCC workaround |
 
 Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
@@ -123,7 +134,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
-Latest built firmware source: v36 `fbe59b8`; deployment/readback tools `a034a48`;
+Latest built firmware source: v36 `fbe59b8`; diagnostics/deployment tools `ecab718`;
 SimpleInit `5e7e2a66`. USB keyboard operation is still unconfirmed.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,
