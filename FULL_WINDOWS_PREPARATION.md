@@ -1,6 +1,6 @@
 # Full Windows preparation — 2026-10-26
 
-Status: **Full Windows win-volume transfer complete; readback/boot pending**.
+Status: **Full Windows volume and EFI/BCD installation verified; first boot pending**.
 Windows PE userspace already runs on this physical phone. Installed Windows and
 Explorer desktop have not been demonstrated. Current hardware work prioritizes
 the first installed Windows boot, with native UFS and corrected USB interrupts.
@@ -74,8 +74,8 @@ and raw GPT captured read-only. GPT and userdata remain unchanged.
 preserving the original WinPE object unchanged. A separate parser validated
 the qualified-device wire blob. Boot Manager validation is still untested.
 `prepare-full-windows-boot.py` stages matching EFI files/fonts/resources and
-fallback BOOTAA64.EFI in `artifacts/windows-full-esp/esp-files`. This directory
-is a host staging tree, not an ESP deployment. Existing WinPE is not deleted.
+fallback BOOTAA64.EFI in `artifacts/windows-full-esp/esp-files`. The staged kit
+has now been installed and remount-verified on ESP. Existing WinPE is not deleted.
 The staged BCD defaults to full Windows and retains WinPE in its10-second menu.
 
 ## Original win backup
@@ -127,3 +127,27 @@ verified: full recovery readback must match4e1cd391...c85b89 before boot files
 are installed. The new ESP installer stages/hashes files, keeps original boot
 files and the working WinPE WIM, and activates BCD last. It passed simulated
 corruption, lost mount acknowledgement and interrupted activation tests.
+
+## Installation verified 2026-10-27
+
+Recovery ADB was restored after a recovery reboot. The complete installed win
+volume SHA256 matches the prepared raw image, not merely sparse-transfer
+acknowledgements. Direct `sha256sum /dev/block/by-name/win` with temporary
+16-MiB read-ahead completed in 51.59 seconds; the original read-ahead value0
+was restored. An earlier dd-to-pipe verification was deliberately interrupted
+for performance and was never accepted as a complete result.
+
+`install-windows-boot-files.py` backed up the existing Boot tree and fallback,
+staged/hashed every replacement, activated BCD last, remounted ESP read-only,
+and verified all installed files, retained original loader/BCD copies and the
+unchanged working WinPE WIM. The journal state is
+WINDOWS_VOLUME_AND_BOOT_FILES_VERIFIED. v36 was subsequently flashed only to
+boot_b and the phone rebooted. Its default entry is Windows10Pro ARM64+USB.
+The first native Windows boot is awaiting the owner's observation; neither
+desktop operation nor native storage/input is claimed yet.
+
+Evidence: `logs/full-windows-installed-readback.txt`,
+`logs/full-windows-readback-io-tuning.json`,
+`logs/full-windows-boot-files-install.txt`,
+`backups/esp-installed-full-windows/manifest.json`,
+`logs/v36-hardware-flash.json` and `logs/full-windows-install-journal.json`.

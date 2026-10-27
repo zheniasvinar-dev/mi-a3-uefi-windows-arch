@@ -1,16 +1,21 @@
 # Component status — 2026-10-27
 
-## Full Windows installation in progress
+## Full Windows installed; first native boot pending
 
 The owner explicitly requested full Windows installation. The original win
 volume backup is now complete and its entire SHA256 matches the original
 source snapshot 0ba60af50a7c555118980d34902cede08b96466fccec800cf45f498ae2b0374e.
 The guarded installer completed all 76 Fastboot chunks of the Windows 10 Pro
 ARM64 NTFS image into win only. GPT, userdata and boot_a are preserved.
-Full readback and first installed-OS boot are still pending; no desktop claim.
+The entire 25,769,807,872-byte device readback matches the prepared NTFS image
+SHA256 4e1cd3913f6b7c310f8ea6f372e6bbe2afbf939070ff65615cd666f311c85b89.
+Matching Microsoft EFI files and the native/full-Windows BCD are installed and
+verified after remount. The old boot files and working WinPE WIM are retained.
+The first installed-OS boot is awaiting the owner's observation; no desktop claim.
 Live evidence: logs/full-windows-install-journal.json and
 logs/full-windows-install.txt. v36 firmware is built and structurally validated,
-with native UFS ACPI and corrected USB GSIV287 Edge. It is not yet flashed.
+with native UFS ACPI and corrected USB GSIV287 Edge. It has been flashed to
+boot_b and the phone rebooted for the first full-Windows attempt.
 
 v34 WinPE physically started USBXHCI, USBHUB3 root hub and1a86:809d hub with
 problem0; no HID nodes/key presses. That test used the old Level interrupt.
@@ -41,9 +46,9 @@ GSIV388 (Edge), generic UFS class01/09/01, gated by an EBS NVS word. Windows
 StorUFS binding and DMA are **not hardware tested**; this is disabled in v34.
 
 The original win backup is complete and verified against its original whole-
-volume SHA256. The full Windows volume transfer has completed; recovery ADB
-authorization, complete readback and ESP activation remain pending. The BCD
-and matching Microsoft EFI files are staged on the PC.
+volume SHA256. The installed Windows volume, native BCD and Microsoft EFI files
+have passed complete readback. The new ESP installer also verified the retained
+WinPE WIM and original boot-file copies after remount.
 
 FT3518 report decoding and KMDF-source integration are implemented. GCC/Clang
 sanitizers, ARM64 QEMU and a Windows ARM64 COFF parser build pass. The full KMDF
@@ -58,8 +63,8 @@ desktop and native Windows phone peripheral support remain incomplete.
 
 Current priority is the owner's requested installed Windows boot. Physical USB
 power and board preparation are confirmed. Native UEFI USB can enumerate the
-hub but cannot yet use the keyboard. The current phone boot_b is the verified
-original recovery image; combined native-UFS/USB firmware v36 is ready.
+hub but cannot yet use the keyboard. The current phone boot_b is combined
+native-UFS/USB firmware v36; its first boot observation is pending.
 
 The official full Windows10Pro ARM64 image is downloaded, exported, resource-
 verified and its boot manager/loader/kernel signatures checked on the PC.
@@ -109,8 +114,8 @@ SOFTWARE_AUDIT.md records the preceding v24 host/VM audit.
 | Native Windows GPU/power/battery/audio/Wi-Fi | Not started | No compatible complete SM6125 driver set established |
 | Windows CPU enumeration | Hardware tested | Native diagnostic on phone reports8 processors; per-core load/stability untested |
 | Windows stability duration | Investigating | No timed soak test |
-| Installed Windows desktop | Investigating | Full NTFS volume transferred; readback, ESP activation and first boot pending |
-| Full Windows ARM64 media preparation | Implemented | Official 19045.3803 Pro WIM, NTFS, sparse and matching EFI/BCD prepared; win transfer completed |
+| Installed Windows desktop | Investigating | Full NTFS/ESP installation verified; first native boot observation pending |
+| Full Windows ARM64 installation | Implemented | Official 19045.3803 Pro NTFS volume and matching EFI/BCD installed with complete readback; no native OS boot proof yet |
 | Linux kernel / diagnostic PID 1 | Working | v16 recurring ALIVE; one CPU, RAM-only initramfs and opt-in legacy SMCCC workaround |
 
 Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
@@ -118,7 +123,7 @@ Working source tags: `mi-a3-winpe-arm64-working-v19` (`0236ff4`),
 `mi-a3-simpleinit-menu-working-v22` (`ac107a9`). Experimental USB tag:
 `mi-a3-windows-usb-experiment-v23` (`0aa3c92`), **build-only**.
 Audited tag: `mi-a3-windows-usb-audited-v24` (`670c5cc`).
-Latest built firmware source: v36 `fbe59b8`; deployment tools `4b0365d`;
+Latest built firmware source: v36 `fbe59b8`; deployment/readback tools `a034a48`;
 SimpleInit `5e7e2a66`. USB keyboard operation is still unconfirmed.
 
 Evidence: `logs/photos/v19-windows-pe-userspace.jpg`,

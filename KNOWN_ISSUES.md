@@ -2,7 +2,7 @@
 
 ## Current full Windows experiment
 
-- Full Windows volume transfer completed; complete readback is pending. Fastboot OKAY does not establish data integrity or boot success.
+- Full Windows volume/ESP installation passed complete readback. The first native boot is awaiting observation; no desktop claim.
 - Native UFS ACPI v36 is build/host-tested; actual Windows StorUFS binding remains unproven.
 - USB HC reset is fixed, but UEFI keyboard control transfers still fail through this hub.
 - v34 Windows started USBXHCI/root hub/hub without a HID node. That test used Level IRQ; v36 uses recovery-verified Edge.

@@ -5,8 +5,10 @@
 The owner requested full Windows10Pro ARM64 installation. A verified original
 win snapshot is retained (full SHA256 matches0ba60af5...374e). The24GiB+4KiB
 Windows NTFS image has completed guarded Fastboot sparse transfer into win
-only (all 76 chunks acknowledged). Full readback, boot-file activation and native OS boot
-remain pending. v36 firmware is ready with native UFS ACPI and USB Edge IRQ.
+only (all 76 chunks acknowledged). Complete installed-volume SHA256 matches,
+and matching EFI/BCD files passed remounted readback while preserving WinPE.
+v36 with native UFS ACPI and USB Edge IRQ is flashed to boot_b and rebooted.
+The first native OS boot observation remains pending.
 No installed Windows desktop is claimed. See logs/full-windows-install-journal.json.
 
 
