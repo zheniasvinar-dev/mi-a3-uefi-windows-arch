@@ -1,0 +1,24 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+  MmMapIoSpace
+  MmUnmapIoSpace
+  IofCallDriver
+  IofCompleteRequest
+  PoStartNextPowerIrp
+  PoCallDriver
+  IoAcquireCancelSpinLock
+  IoReleaseCancelSpinLock
+  KeInitializeEvent
+  KeSetEvent
+  KeWaitForSingleObject
+  KeInitializeSpinLock
+  KeAcquireSpinLockRaiseToDpc
+  KeReleaseSpinLock
+  KeStallExecutionProcessor
+  KeQueryUnbiasedInterruptTime
+  PsCreateSystemThread
+  PsTerminateSystemThread
+  ObReferenceObjectByHandle
+  ObfDereferenceObject
+  ZwClose
+  DbgPrintEx

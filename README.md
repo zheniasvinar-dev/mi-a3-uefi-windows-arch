@@ -6,26 +6,26 @@ An open-source UEFI port based on [`edk2-porting/edk2-msm`](https://github.com/e
 - **Arch Linux ARM (`aarch64`)** dual-booting from ESP with **XFCE4**, **touchscreen**, **WCN3990 Wi-Fi + SSH**, and **full USB OTG Host mode** (5V VBUS + hub + keyboard + mouse + USB LAN with 0 resets),
 - **Embedded USB Rescue Linux** inside `boot_b` for brick-free recovery and flashing over USB/Wi-Fi.
 
-## Current Hardware-Verified Status (`v51`)
+## Current Hardware-Verified Status (`v53`)
 
 | Component | Status | Notes / Evidence |
 | --- | --- | --- |
-| **UEFI / BootShim / PrePi / DXE (`SM6125`)** | **Working** | Boots via ABL `boot_b` (Android boot header v2); `v51` validated & hardware-tested |
+| **UEFI / BootShim / PrePi / DXE (`SM6125`)** | **Working** | Boots via ABL `boot_b` (Android boot header v2); `v53` validated & hardware-tested; permanent A/B slot `boot_b` `successful=1` GPT fix eliminates 7-boot retry fallback |
 | **SimpleInit Graphical Boot Menu** | **Working** | Volume/Power navigation + custom entries (`Win10`, `Win10+USB`, `WinPE`, `Arch`, `Arch USB Host`, `USB Rescue`, `EFI Shell`) |
-| **UEFI Menu Touchscreen (`LaurelTouchDxe`)** | **Working** | Native QUPv3 GENI I2C2 (`0x04A88000`) driver for FocalTech FT3518 (`0x38`) + `SimpleInit` scroll patch (`v48`/`v49`) |
-| **Windows 10 Pro ARM64 (Native UFS `QCOM24A5`)** | **Working** | Boots natively to **Windows 10 Desktop** on `sda17` (`storufs.sys`, `0x04804000`, len `0x14000`, GSIV 388) |
+| **UEFI Menu Touchscreen (`LaurelTouchDxe`)** | **Working** | Native QUPv3 GENI I2C2 (`0x04A88000`) driver for FocalTech FT3518 (`0x38`) + `SimpleInit` scroll patch (`v48`/`v49`) + `ExitBootServices` `GeniQuiesce()` & NVS `TCH0` mailbox (`0x8FF70108`) |
+| **Windows 10 Pro ARM64 (Native UFS `QCOM24A5`)** | **Working** | Boots natively to **Windows 10 Desktop** on `sda17` (`storufs.sys`, `0x04804000`, len `0x14000`, GSIV 388, full 4 GB RAM) |
+| **Windows 10 Native Multi-Touch (`LaurelTouch.sys`)** | **Working** | **100% hardware-verified in Windows 10 Desktop!** Self-contained native ARM64 WDM/HIDCLASS minidriver (`windows-touch/LaurelTouch.c`, 5-finger HID multi-touch `720x1560`) talking directly to ACPI `TCH0` (`ACPI\LAUR3518`, QUPv3 GENI I2C2 `0x04A88000` -> FT3518 `0x38`), cross-compiled with `clang-21` + `lld-link-21` (`.reloc`+`.pdata`), signed with `sbsign` (`TESTSIGNING=ON` in `BCD` & `BCD.windows`) |
 | **Arch Linux ARM (`aarch64`) + XFCE4 + Touch** | **Working** | Mainline `7.2.3-sm61x5`, `regulator_ignore_unused` display keep-alive, Xorg `fbdev` + `libinput` touch |
 | **Arch Linux ARM Wi-Fi (`WCN3990`) + SSH** | **Working** | `rmtfs` + `tqftpserv` + `remoteproc0` modem start + `iwd` + `systemd-networkd` |
 | **Arch Linux ARM USB OTG Host (5V VBUS + HID)** | **Working** | `vdd-vbus-supply` DTB patch enables PMI632 5V VBUS; USB2 Hub (`1a86:809d`), mouse, keyboard & USB LAN work with **0 resets** |
-| **Windows 10 USB Host (`XHC0` / `QCOM0304`)** | **In Progress** | `v49` fixed `USBXHCI.SYS` BSOD (`_CRS=0x10000` for `DWC3_GSNPSID` at `+0xC120`); `v51` added live-Linux `GUCTL`/`GFLADJ`/`USBTRDTIM` parity so mouse (`275d:0ba6`) & keyboard (`c0f4:01f5`/`03f0:0024`) enumerate and cursor briefly appears, then drops on `Stop Endpoint Command` timeout (`BugCheck 0x144 / 0x1003, 0x1009`). Disassembly of `USBXHCI.SYS` confirmed standalone `USBXHCI.SYS` does not invoke `_DSM(ce2ee385, 0, 1)` (only URS `PNP0CA1` does). |
-| **Windows Touchscreen (`drivers/LaurelTouch`)** | **Source Ready** | KMDF FT3518 HID decoder & host unit tests implemented; pending Windows I2C/GPIO bus bring-up |
+| **Windows 10 USB Host (`XHC0` / `QCOM0304`)** | **In Progress** | `v52` matched live-Linux DWC3 registers (`HardResetCount: 9 -> 0`); next: `<4 GB` ACPI `_DMA` + Windows USB debugging / custom USB filter. |
 | **Embedded USB Rescue (`LAURELRESCUE0001`)** | **Working** | Seeded automatically from `boot_b` offset `0x800000` to `\EFI\LaurelRescue\rescue.img` |
 
-## Latest Prebuilt Release (`v51`)
-Download prebuilt images from the **GitHub Releases** page (`v51`):
-- `boot-laurel_sprout-with-rescue.img` (`30,449,664` bytes, SHA256 `df8e619a80325a8743f97e1e6a1b5066109ee331350959ba89f81743688b5459`) — complete `boot_b` image with UEFI + embedded USB Rescue
-- `boot-laurel_sprout.img` (`4,288,512` bytes, SHA256 `c2202f90d67bfcd162e015eb5dffca8cd6048818f8b4ca2339fb1807c36d2ebf`) — standalone UEFI boot image
-- `SM6125_UEFI.fd` (`8,388,608` bytes, SHA256 `05cb4cb671a10f0fdf57ffac74da6629c5ab80cd4ac28a15bc650f177091d4af`) — raw UEFI FD
+## Latest Prebuilt Release (`v53`)
+Download prebuilt images from the **GitHub Releases** page (`v53`):
+- `boot-laurel_sprout-with-rescue.img` (`30,449,664` bytes, SHA256 `ac68fff2ccbe44239c7b549e144e41e91e2eb02be979d9fa0dae9101e8089575`) — complete `boot_b` image with `v53` UEFI (`TCH0` ACPI + FT3518 handoff) + embedded USB Rescue
+- `LaurelTouch-signed.sys` (`12,984` bytes, SHA256 `c84a56bb7e1cd6118c0263d9dccbf7e620cbed60de1cc54d776748b1801295fa`) — signed native ARM64 Windows 10 HID multi-touch minidriver for `ACPI\LAUR3518`
+- `laurel-test.crt` — public test-signing certificate (install into `ROOT` + `TrustedPublisher` with `TESTSIGNING=ON` in `BCD` and `BCD.windows`)
 
 > **Safety warning:** Flash **only** to `boot_b` after backing up your original `boot_a` and `boot_b`. Keep `boot_a` untouched for fallback. After ~7 UEFI boots without Android marking `boot_b` successful, ABL may decrement `slot-retry-count:b` to `0` and switch to `slot a`; enter Fastboot (`Power + VolDown`) and run `fastboot set_active b && fastboot reboot` to restore slot `b` with retry count `7`.
 

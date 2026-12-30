@@ -5,3 +5,7 @@
 /logs/
 __pycache__/
 *.pyc
+*.key
+windows-touch/*.obj
+windows-touch/*.lib
+windows-touch/*.sys

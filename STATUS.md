@@ -1,4 +1,9 @@
-# Component status — 2026-10-29
+# Component status — 2026-12-30
+
+**2026-12-30 v53 milestone (CONFIRMED ON HARDWARE — NATIVE WINDOWS 10 MULTI-TOUCH WORKING!):**
+- `v53` UEFI (`artifacts/v53-windows-native-touch/boot-laurel_sprout-with-rescue.img`, SHA256 `ac68fff2ccbe44239c7b549e144e41e91e2eb02be979d9fa0dae9101e8089575`) adds ACPI `TCH0` (`_HID "LAUR3518"`, MMIO `0x04A88000` len `0x4000`, `_STA` gated on NVS mailbox `0x8FF70108 == "TCH0"`) and clean `ExitBootServices` `GeniQuiesce()`.
+- Native ARM64 Windows 10 HID multi-touch minidriver `windows-touch/LaurelTouch.c` (`LaurelTouch-signed.sys`, SHA256 `c84a56bb7e1cd6118c0263d9dccbf7e620cbed60de1cc54d776748b1801295fa`, 5-finger `720x1560`, forced `.reloc` + `.pdata`, `OS/Subsys 10.0`, `sbsign` + `TESTSIGNING=ON` in both `BCD` & `BCD.windows`) is **100% hardware-verified working** on the Windows 10 Pro ARM64 Desktop with full 4 GB RAM and 0 BSODs.
+- Permanent A/B slot fix applied (`boot_b` `successful=1` in Primary + Backup GPT on `/dev/sde`).
 
 **2026-12-29 v43 milestone (CONFIRMED ON HARDWARE):** Self-contained dual-BCD SimpleInit menu (`artifacts/v43-dual-bcd-tools/boot-laurel_sprout.img`, SHA256 `2d913c383fc6cb6d18d62fc38d8fbd9b328d79801ec6315a48538c7ab19ae678`) booted installed **Windows 10 Pro ARM64** past `0x7B` directly into native first-boot **"Starting services"** (`logs/photos/v43-full-windows10-starting-services.jpg`).
 
