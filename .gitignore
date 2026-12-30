@@ -9,3 +9,6 @@ __pycache__/
 windows-touch/*.obj
 windows-touch/*.lib
 windows-touch/*.sys
+windows-usb/*.obj
+windows-usb/*.lib
+windows-usb/*.sys

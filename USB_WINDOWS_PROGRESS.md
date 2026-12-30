@@ -1,3 +1,36 @@
+# USB/OTG development checkpoint — 2026-12-30 (v52–v54 Live Register Telemetry)
+
+## Live Windows 10 ARM64 Register Capture (`LaurelUsbFix.sys` on `ACPI\QCOM0304\0`)
+
+After bringing up native 5-finger Windows 10 ARM64 touchscreen (`v53`, `LaurelTouch.sys`), we built and deployed a native ARM64 WDM lower-filter driver (`windows-usb/LaurelUsbFix.c`) attached beneath inbox `USBXHCI.SYS` on `ACPI\QCOM0304\0` to capture live xHCI, DWC3, QSCRATCH, QUSB2PHY, and GCC USB clock registers (`C:\Windows\LaurelUsb.log`) and verify whether `USBXHCI.SYS`'s `HCRST` drifted DWC3 state.
+
+### Key Hardware-Verified Findings
+1. **DWC3, QSCRATCH, QUSB2PHY, and GCC USB clocks stay 100% intact across Windows boot (`rst=0 fix=0`):**
+   - `GSBUSCFG0=0x2222000E`, `GSBUSCFG1=0x00001700`, `GCTL=0x00101000`, `GUCTL1=0x850C1802`, `GUCTL=0x0D00C010`, `GUCTL2=0x0198440D`, `GUSB2PHYCFG0=0x00002400`, `GUSB3PIPECTL0=0x030E0002`, `GFLADJ=0x8C80C8A0`, `QSCRATCH_GENERAL_CFG=0x0000000D`, `QUSB2PHY_POWER=0x22222222`, `QUSB2PHY_PLL_STATUS=0x20/0x30` (PLL locked), `GCC_USB_GDSC=0xF8222000`, `GCC_MASTER_CBCR=0x00004221`, `GCC_UTMI_CBCR=0x00000001`, `SYS_AXI=1`, `CFG_AXI=1`, `PHY_AHB=1`.
+   - Every register matches live working Arch Linux ARM (`0` resets) bit-for-bit throughout the full 30-second capture.
+2. **Observed Device Behavior in Windows 10 Desktop:**
+   - High-Speed USB hub (`1A86:809D`) + integrated USB Ethernet (`1A86:5394`, appears in Device Manager without driver) + hub virtual driver-installer CD-ROM/storage occasionally enumerate, then repeatedly cycle connect/disconnect (`PORTSC1` oscillates between `0x00000A03` U0-enabled and `0x00000AE1` Polling/disabled).
+   - Low/Full-Speed mouse & keyboard fail with `Unknown USB Device (Configuration Descriptor Request Failed, Code 43)` and `USBXHCI` live dumps (`BugCheck 0x144 / 0x1009`).
+3. **Smoking Gun Discovered in Live Register Capture — 64-bit DMA Rings Above 4 GB:**
+   - `LaurelUsb.log` revealed `DCBAAP = 0x00000001_3FB77000` (`DCHI=00000001`) and `ERDP = 0x00000001_3FBC2040` (`ERHI=00000001`) — **above the 4 GB physical address boundary!**
+   - Prior `<4 GB` test had used BCD element `0x15000066` (`BootUxDisplayMessageOverride`), NOT `0x15000007` (`BCDE_LIBRARY_TYPE_TRUNCATE_PHYSICAL_MEMORY`, verified directly inside Mi A3's `bcdedit.exe`!).
+   - Next test: apply real `0x15000007 = 0x100000000` in both `BCD.windows` & `BCD` and verify `DCHI=00000000` / `ERHI=00000000` in `LaurelUsb.log`. If `<4 GB` DMA stabilizes USB Host, replace `truncatememory` with an ACPI `_DMA` 32-bit window in `Dsdt.asl` so Windows keeps all 4 GB RAM.
+
+### Raw `C:\Windows\LaurelUsb.log` Excerpt
+```text
+[T+0ms BEFORE_XHCI rst=0 fix=0]
+  xHCI: CAP0=01100020 HCS1=02000340 HCC1=0230FE65 CMD=00000000 STS=00000011
+  PORT: P1=00020AE1 P2=000002A0
+  DWC3: GSB0=2222000E GSB1=00001700 GCTL=00101000 GSTS=7E800001 GUC1=850C1802 SNPS=5533330A GUCT=0D00C010 GUC2=0198440D PHY2=00002400 PIP3=030E0002 GFLA=8C80C8A0
+  QCOM: QGEN=0000000D QHSP=10000000 QCGC=00000000 QPWR=00040004 QPLL=20203030 QPOE=22222222 GDSC=F8222000 MSTR=00004221 UTMI=00000001 SAXI=00000001 CAXI=00000001 PAHB=00000001
+[T+514ms 0.5s rst=0 fix=0]
+  xHCI: CMD=00002005 STS=00000018 CRLO=00000008 CRHI=00000000 DCLO=3FB77000 DCHI=00000001 CFG=00000040
+  PORT: P1=00000A03 P2=000002A0 IMAN=00000002 IMOD=000000C8 ERSZ=00000004 ERLO=3FBC2040 ERHI=00000001
+[T+1506ms 1.5s] PORT: P1=00000AE1  [T+4001ms 4s] PORT: P1=00000A03  [T+15061ms 15s] PORT: P1=00000AE1
+```
+
+---
+
 # USB/OTG development checkpoint — 2026-10-26
 
 ## v28 power confirmed; v30 live-menu USB input test active

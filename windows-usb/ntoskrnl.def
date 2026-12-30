@@ -1,0 +1,25 @@
+LIBRARY ntoskrnl.exe
+EXPORTS
+IoAttachDeviceToDeviceStack
+IoCreateDevice
+IoDeleteDevice
+IoDetachDevice
+IofCallDriver
+IofCompleteRequest
+KeDelayExecutionThread
+KeInitializeEvent
+KeQueryUnbiasedInterruptTime
+KeSetEvent
+KeWaitForSingleObject
+MmMapIoSpace
+MmUnmapIoSpace
+ObReferenceObjectByHandle
+ObfDereferenceObject
+PoCallDriver
+PoStartNextPowerIrp
+PsCreateSystemThread
+PsTerminateSystemThread
+RtlInitUnicodeString
+ZwClose
+ZwCreateFile
+ZwWriteFile
