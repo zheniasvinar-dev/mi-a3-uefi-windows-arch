@@ -1,0 +1,14 @@
+--- a/Silicon/Qualcomm/sm6125/AcpiTables/Dsdt.asl
++++ b/Silicon/Qualcomm/sm6125/AcpiTables/Dsdt.asl
+@@ -45,8 +45,9 @@
+             }
+             Name (_CRS, ResourceTemplate () {
+                 Memory32Fixed (ReadWrite, 0x04E00000, 0x8000)
+-                // Recovery: GICv3 hwirq287 Edge (not an assumed level IRQ).
+-                Interrupt (ResourceConsumer, Edge, ActiveHigh, Shared) { 287 }
++                // Linux SM6125 DT: Level High. Recovery IRQ flags are unspecified;
++                // its /proc Edge label is not a GIC ICFGR measurement.
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Shared) { 287 }
+             })
+         }
+ #endif

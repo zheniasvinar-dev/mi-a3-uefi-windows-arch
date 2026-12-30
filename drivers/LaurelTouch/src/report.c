@@ -226,7 +226,7 @@ Return Value:
 		//
 		// Sweep for a slot that needs to be cleaned
 		//
-		if (!(Cache->SlotDirty & (1 << i)))
+		if (!(Cache->SlotDirty & (1u << i)))
 		{
 			continue;
 		}
@@ -260,7 +260,7 @@ Return Value:
 		//
 		// Finished, clobber the dirty bit
 		//
-		Cache->SlotDirty &= ~(1 << i);
+		Cache->SlotDirty &= ~(1u << i);
 	}
 
 	//
@@ -272,17 +272,17 @@ Return Value:
 		// Take actions when a new contact is first reported as down
 		//
 		if ((Data->States[i] != OBJECT_STATE_NOT_PRESENT) &&
-			((Cache->SlotValid & (1 << i)) == 0) &&
+			((Cache->SlotValid & (1u << i)) == 0) &&
 			(Cache->DownCount < MAX_TOUCHES))
 		{
-			Cache->SlotValid |= (1 << i);
+			Cache->SlotValid |= (1u << i);
 			Cache->DownOrder[Cache->DownCount++] = i;
 		}
 
 		//
 		// Ignore slots with no new information
 		//
-		if (!(Cache->SlotValid & (1 << i)))
+		if (!(Cache->SlotValid & (1u << i)))
 		{
 			continue;
 		}
@@ -304,8 +304,8 @@ Return Value:
 		//
 		if (Cache->Slot[i].status == OBJECT_STATE_NOT_PRESENT)
 		{
-			Cache->SlotDirty |= (1 << i);
-			Cache->SlotValid &= ~(1 << i);
+			Cache->SlotDirty |= (1u << i);
+			Cache->SlotValid &= ~(1u << i);
 		}
 	}
 

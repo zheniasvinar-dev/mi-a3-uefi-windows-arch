@@ -197,9 +197,12 @@ Hardware changed from stuck HCRST (v31) to running HC and hub enumeration
 (v33). Keyboard operation remains unconfirmed; this does not prove a complete
 cold initialization path or Windows USB support.
 
-Recovery independently reports `GICv3 287 Edge dwc3`, with1122 interrupts in
-logs/full-windows-recovery-interrupts.txt. The original experimental USB ACPI
-node incorrectly used Level. The next native USB/storage build changes this
-to Edge/ActiveHigh/Shared, matching the working recovery configuration. This
-correction is separate from UEFI polling transfers, which do not prove Windows
-interrupt delivery.
+Recovery reports `GICv3 287 Edge dwc3`, with1122 interrupts in
+logs/full-windows-recovery-interrupts.txt. This motivated the v36 Edge descriptor,
+but the 2026-10-29 audit found that the conclusion was unsupported: the exact
+kernel prints Edge whenever IRQD_LEVEL is absent, including unspecified DT
+trigger flags. It does not read the physical GIC configuration for this label.
+Upstream SM6125 DT explicitly uses Level High for both UFS GSIV388 and USB
+GSIV287. Separate Level experiment patches are prepared, not flashed; the actual
+trigger mode and native Windows interrupt delivery remain unverified.
+See RESEARCH_AUDIT.md sections4-5 for pinned sources and the test plan.

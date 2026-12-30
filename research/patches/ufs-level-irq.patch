@@ -1,0 +1,21 @@
+--- a/Silicon/Qualcomm/sm6125/AcpiTables/Dsdt.asl
++++ b/Silicon/Qualcomm/sm6125/AcpiTables/Dsdt.asl
+@@ -3,7 +3,8 @@
+ DefinitionBlock ("Dsdt.aml", "DSDT", 2, "XIAOMI", "MIA36125", 1) {
+     Scope (\_SB) {
+ #if LAUREL_NATIVE_UFS_ENABLE
+-        // Live DT SPI 0x164 (356) + 32 = GSIV 388. Recovery reports Edge.
++        // Live DT SPI 0x164 (356) + 32 = GSIV 388; its flags are unspecified.
++        // Linux SM6125 DT declares Level High; /proc text alone is inconclusive.
+         // v37: Windows _CLS IDs do not match storufs.inf's generic models.
+         // ACPI 6.4 6.1.2 permits a PCI class-compatible _CID for a platform
+         // device. Request only generic UfsInstall, not the 8996 vendor flags.
+@@ -21,7 +22,7 @@
+             }
+             Name (_CRS, ResourceTemplate () {
+                 Memory32Fixed (ReadWrite, 0x04804000, 0x3000)
+-                Interrupt (ResourceConsumer, Edge, ActiveHigh, Exclusive) { 388 }
++                Interrupt (ResourceConsumer, Level, ActiveHigh, Exclusive) { 388 }
+             })
+             Name (_DSD, Package () {
+                 ToUUID ("daffd814-6eba-4d8c-8a91-bc9bbf4aa301"),

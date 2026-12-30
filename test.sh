@@ -5,5 +5,6 @@ if [ "${1:-}" = --boot ]; then
   shift
   exec python3 "$root/edk2-msm/scripts/laurelctl.py" boot "$@"
 fi
-python3 -m unittest discover -s "$root/edk2-msm/scripts/tests" -v
+PYTHONPATH="$root/edk2-msm/scripts${PYTHONPATH:+:$PYTHONPATH}" \
+  python3 -m unittest discover -s "$root/edk2-msm/scripts/tests" -v
 exec python3 "$root/edk2-msm/scripts/laurelctl.py" validate "${1:-$root/artifacts/boot-laurel_sprout.img}"

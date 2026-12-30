@@ -393,7 +393,7 @@ TchReadReport(
 		INPUT, 0x02, /* Input: (Data, Var, Abs) */ \
 		REPORT_ID, REPORTID_DEVICE_CAPS, /* Report ID (8) */ \
 		USAGE, 0x55, /* Usage (Maximum Contacts) */ \
-		LOGICAL_MAXIMUM, 0x02, /* Logical Maximum (2) */ \
+		LOGICAL_MAXIMUM, PTP_MAX_CONTACT_POINTS, /* Matches the maximum-contact feature value */ \
 		FEATURE, 0x02, /* Feature: (Data, Var, Abs) */ \
 		USAGE_PAGE_1, 0x00, 0xff, \
 		REPORT_ID, REPORTID_PTPHQA, \
