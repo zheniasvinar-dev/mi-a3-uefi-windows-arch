@@ -14,7 +14,17 @@ After bringing up native 5-finger Windows 10 ARM64 touchscreen (`v53`, `LaurelTo
 3. **Smoking Gun Discovered in Live Register Capture — 64-bit DMA Rings Above 4 GB:**
    - `LaurelUsb.log` revealed `DCBAAP = 0x00000001_3FB77000` (`DCHI=00000001`) and `ERDP = 0x00000001_3FBC2040` (`ERHI=00000001`) — **above the 4 GB physical address boundary!**
    - Prior `<4 GB` test had used BCD element `0x15000066` (`BootUxDisplayMessageOverride`), NOT `0x15000007` (`BCDE_LIBRARY_TYPE_TRUNCATE_PHYSICAL_MEMORY`, verified directly inside Mi A3's `bcdedit.exe`!).
-   - Next test: apply real `0x15000007 = 0x100000000` in both `BCD.windows` & `BCD` and verify `DCHI=00000000` / `ERHI=00000000` in `LaurelUsb.log`. If `<4 GB` DMA stabilizes USB Host, replace `truncatememory` with an ACPI `_DMA` 32-bit window in `Dsdt.asl` so Windows keeps all 4 GB RAM.
+   - **Hardware Result of Real `0x15000007 = 0x100000000` (`truncatememory` < 4 GB):** Tested on Mi A3 Windows 10 Pro ARM64 — **same behavior** (High-Speed hub/LAN/virtual-CD intermittently enumerate and cycle connect/disconnect; Low/Full-Speed mouse/keyboard fail with `Configuration Descriptor Request Failed, Code 43`).
+   - **Ruled-out hypotheses (100% verified by live `LaurelUsb.log` & hardware tests):**
+     1. DWC3/QSCRATCH/QUSB2PHY/GCC clock register drift after `USBXHCI.SYS` `HCRST` — **RULED OUT** (`LaurelUsbFix.sys` proved 0 drift for 30s; every register matches working Arch Linux ARM bit-for-bit).
+     2. 64-bit DMA above 4 GB (`truncatememory = 0x100000000` via real `0x15000007`) — **RULED OUT** (same failure below 4 GB).
+     3. Windows `USBXHCI` vs `PNP0D10` vs `QCOM0304` (`drvmain.sdb`) — **TESTED** (`QCOM0304` + `_CID PNP0D10` active).
+     4. USB Selective Suspend (`DisableSelectiveSuspend=1`) — **RULED OUT**.
+   - **Open hypotheses for next investigation:**
+     1. **PMI632 OTG 5V VBUS / Type-C DRP state machine under Windows** (no Linux `qcom-pmic-typec` / `smb5` keep-alive running -> possible VBUS droop/brownout or Type-C CC debounce cycling under load, explaining periodic HS connect/disconnect!).
+     2. **Interrupt delivery / GIC SPI 255 (GSIV 287) Level vs Edge / Shared vs Exclusive / IMAN/IMOD pacing** (`USBXHCI` Event Ring `ERDP` advances, yet `StopEndpoint` times out with `BugCheck 0x144 / 0x1009`).
+     3. **Non-coherent cache maintenance (`_CCA = Zero`) or ARM64 SMMU/IOMMU stream context** for SM6125 `0x04E00000` under Windows vs Linux `dma-noncoherent` (`iommus = <&apps_smmu ...>`).
+     4. **Using inbox `urssynopsys.sys` (`ACPI\PNP0CA1`)** vs standalone `USBXHCI.SYS` (`ACPI\QCOM0304`), or inspecting `USBXHCI.SYS` `_DSM 403cb237-2d4e-42f7-b3b3-cc809172d3b2` / `ac340cb7-e901-45bf-b7e6-2b34ec931e23`.
 
 ### Raw `C:\Windows\LaurelUsb.log` Excerpt
 ```text
