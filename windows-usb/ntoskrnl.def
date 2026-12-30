@@ -10,6 +10,7 @@ KeDelayExecutionThread
 KeInitializeEvent
 KeQueryUnbiasedInterruptTime
 KeSetEvent
+KeStallExecutionProcessor
 KeWaitForSingleObject
 MmMapIoSpace
 MmUnmapIoSpace

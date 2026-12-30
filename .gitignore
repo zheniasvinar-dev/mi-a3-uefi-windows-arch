@@ -12,3 +12,4 @@ windows-touch/*.sys
 windows-usb/*.obj
 windows-usb/*.lib
 windows-usb/*.sys
+*.zip

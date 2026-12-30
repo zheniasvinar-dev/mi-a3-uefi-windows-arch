@@ -1,3 +1,18 @@
+## v54-diag Live Hardware Capture (`LaurelUsbFix.sys` v2 — GICD + PMI632 + ERSTBA + `PORT1_CHANGE`)
+
+Full raw capture saved in `windows-usb/LaurelUsb-v2.log` (with real `0x15000007` `< 4 GB` RAM: `DCLO=0xFFFC9000`, `DCHI=0`, `EBLO=0xFFFCE000`, `EBHI=0`, `ERLO=0xFFFCD010..0xFFFCDFA0`, `ERHI=0`, and **0** `LiveKernelReports` dumps):
+
+1. **PMI632 VBUS / OTG / Type-C — 100% RULED OUT as root cause:**
+   - Read-only SPMI Observer (`0x03E00000`) logged identical healthy state across all 76 seconds and all 16 `PORT1_CHANGE` events: `OTGS=00 OTGR=00 OTGC=01 USBI=26 TCS=24 TCST=26 TCM=C9 TCMD=00`. Zero OTG fault, zero VBUS droop, zero Type-C detach.
+2. **GICv3 GSIV 287 (SPI 255) — 100% RULED OUT as root cause:**
+   - `GICD` (`0x0F200000`) logged `EN8=80000000` (enabled), `PD8=00000000` (not stuck pending), `AC8=00000000` (not stuck active), `CF17=00000000` (Level High) throughout.
+3. **Exact Failure Signature Captured — Periodic ~18.5 s `USBXHCI.SYS` Internal Controller Reset Loop:**
+   - Despite all xHCI rings strictly `< 4 GB`, all DWC3/QSCRATCH/QUSB2PHY/GCC registers matching Arch Linux bit-for-bit (`rst=0 fix=0`), PMI632 VBUS rock-solid, and GIC GSIV 287 healthy, `USBXHCI.SYS` resets the xHCI controller every ~18.5 s (`T+16.3s`, `T+36.0s`, `T+54.4s`, `T+73.4s`): `CRLO` drops `0x08 -> 0x00`, `ERLO` resets to `0xFFFCD010`, `P1` resets `0x000206E1 -> 0x00000E03`, then ~15.5 s later (`5s command timeout + 5s abort + 5s recovery`) resets again.
+   - Meanwhile Arch Linux ARM (`dmesg` / `/sys/kernel/iommu_groups/7`) explicitly binds `4e00000.usb` to `c600000.iommu` (`apps_smmu`, Stream ID `0x100`, non-coherent Stage-1 translation), whereas Windows has no ACPI `IORT` table.
+   - **Remaining top suspects:** (a) `apps_smmu` (`0x0C600000`, Stream ID `0x100`) ABL/TZ cache-attribute / translation mismatch vs Windows `_CCA = 0`, or (b) `USBXHCI.SYS` internal command/endpoint sequence (`StopEndpoint`) on SM6125 DWC3 rev `3.30a`.
+
+---
+
 # USB/OTG development checkpoint — 2026-12-30 (v52–v54 Live Register Telemetry)
 
 ## Live Windows 10 ARM64 Register Capture (`LaurelUsbFix.sys` on `ACPI\QCOM0304\0`)
