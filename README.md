@@ -6,6 +6,9 @@ An open-source UEFI port based on [`edk2-porting/edk2-msm`](https://github.com/e
 - **Arch Linux ARM (`aarch64`)** dual-booting from ESP with **XFCE4**, **touchscreen**, **WCN3990 Wi-Fi + SSH**, and **full USB OTG Host mode** (5V VBUS + hub + keyboard + mouse + USB LAN with 0 resets),
 - **Embedded USB Rescue Linux** inside `boot_b` for brick-free recovery and flashing over USB/Wi-Fi.
 
+> **New here? Want to install Windows 10 ARM64 on your Xiaomi Mi A3?**  
+> Follow the complete step-by-step partitioning, Windows deployment, `BCD.windows`, and touchscreen driver guide: **[`INSTALL_WINDOWS.md`](INSTALL_WINDOWS.md)**.
+
 ## Current Hardware-Verified Status (`v53`)
 
 | Component | Status | Notes / Evidence |
